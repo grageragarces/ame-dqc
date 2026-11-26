@@ -1,20 +1,16 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[a4paper,twocolumn,11pt]{quantumarticle}
+\pdfoutput=1
 
-\usepackage[margin=0.95in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{hyperref}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage{cite}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=green!45!black,
-  urlcolor=blue!60!black
-}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[numbers,sort&compress]{natbib}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -32,19 +28,18 @@
 \newcommand{\GHZ}{\mathrm{GHZ}}
 \newcommand{\ket}[1]{\lvert #1 \rangle}
 
-\title{\textbf{Reconfigurable $\AME(n, 2^m)$ Entanglement Buffers for Modular Distributed Quantum Computing}}
-
-\author{
-  Mar\'ia Gragera Garc\'es\thanks{Quantum Software Lab, School of Informatics, University of Edinburgh.}
-}
-
-\date{\today}
-
 \begin{document}
+
+\title{Reconfigurable $\AME(n, 2^m)$ Entanglement Buffers for Modular Distributed Quantum Computing}
+
+\author{Mar\'ia Gragera Garc\'es}
+\affiliation{Quantum Software Lab, School of Informatics, University of Edinburgh, United Kingdom}
+\orcid{0009-0000-9018-7435}
+
 \maketitle
 
 \begin{abstract}
-Distributed quantum computing (DQC) architectures typically rely on point-to-point Bell pairs or Greenberger--Horne--Zeilinger (GHZ) states. Whether Absolutely Maximally Entangled (AME) states---multipartite states maximally entangled across every bipartition---provide a genuine operational advantage in DQC has remained open, impeded by both the non-existence of single-qubit AME states beyond $n = 6$ parties and the joint-operation assumptions of existing parallel teleportation protocols. We resolve both obstacles by observing that each modular QPU holds $m$ communication qubits, naturally realizing local dimension $d = 2^m$ on standard qubit hardware. Using binary CSS lifts of maximum distance separable (MDS) codes over $\F_{2^m}$, we construct exact qubit stabilizer $\AME(n, 2^m)$ states requiring only $m = \lceil \log_2(n-1) \rceil$ communication qubits per QPU. Under strict single-QPU local operations and classical communication (LOCC), we prove a sharp whole-node helper no-go ceiling ($r \le \lfloor n/4 \rfloor$) showing that naive AME routing loses to sparser graph states on $n = 6$. In contrast, under \emph{partial-qubit} single-QPU CSS measurements (keeping one active communication qubit per QPU), simultaneous matching extraction reduces to a finite-field trace-orthogonality condition $\Tr_{\F_{2^m}/\F_2}(\alpha_k (M_{UV})_{kj} \beta_j) = \delta_{kj}$ with exact bit-counting threshold $t_{\max} = 2m - 1$. On 6 QPUs ($m = 2$), Hexacode $\AME(6, 4)$ extracts $15/15$ ($100\%$) of all 3-pair matchings and $41/41$ ($100\%$) of all multipartite GHZ/Bell partitions, whereas both $\GHZ(6, 4)$ and factorized $\AME(6, 2)^{\otimes 2}$---despite identical bipartite entropies---extract $0/15$ 3-pair matchings. A polynomial-time alternating bilinear decoder scales this separation to 24-qubit $\AME(8, 8)$ ($105/105$, $r=4>3$), 48-qubit $\AME(12, 16)$ ($20/20$, $r=6>4$), and 56-qubit $\AME(14, 16)$ ($8/10$, $r=7=1.75\times$ GHZ). On star-switched modular interconnects, $\AME(n, 2^m)$ incurs zero extra preparation ebits relative to $\GHZ(n, 2^m)$. Furthermore, recycling unused pairs on non-peak layers ($r < n/2$) into free stabilizer parity checks yields an exact closed-form fidelity boost that beats $\GHZ(6, 4)$ across all $126/126$ real OpenQASM circuits evaluated via Hybrid Dependency Hypergraphs (HDH) across six benchmark families, while saving up to $19\%$ multipartite buffers on dense parallel workloads and up to $+25.7\%$ effective round fidelity under data-qubit stall decoherence. Cross-backend simulation in \texttt{qnetbench} confirms exact agreement across the \texttt{reference}, SeQUeNCe, and NetSquid backends.
+Distributed quantum computing (DQC) architectures typically rely on point-to-point Bell pairs or Greenberger--Horne--Zeilinger (GHZ) states. Whether Absolutely Maximally Entangled (AME) states---multipartite states maximally entangled across every bipartition---provide an operational advantage in DQC has remained open, impeded by both the non-existence of single-qubit AME states beyond $n = 6$ parties and the joint-operation assumptions of existing parallel teleportation protocols. We resolve both obstacles by observing that each modular QPU holds $m$ communication qubits, naturally realizing local dimension $d = 2^m$ on standard qubit hardware. Using binary CSS lifts of maximum distance separable (MDS) codes over $\F_{2^m}$, we construct exact qubit stabilizer $\AME(n, 2^m)$ states requiring only $m = \lceil \log_2(n-1) \rceil$ communication qubits per QPU. Under strict single-QPU local operations and classical communication (LOCC), we prove a whole-node helper no-go ceiling ($r \le \lfloor (n+1)/4 \rfloor$) showing that naive AME routing loses to sparser graph states on $n = 6$. In contrast, under \emph{partial-qubit} single-QPU CSS measurements (keeping one active communication qubit per QPU), simultaneous matching extraction reduces to a finite-field trace-orthogonality condition $\Tr_{\F_{2^m}/\F_2}(\alpha_k (M_{UV})_{kj} \beta_j) = \delta_{kj}$ with exact bit-counting threshold $t_{\max} = 2m - 1$. On $6$ QPUs ($m = 2$), Hexacode $\AME(6, 4)$ extracts $15/15$ ($100\%$) of all 3-pair matchings and $41/41$ ($100\%$) of all multipartite GHZ/Bell partitions, whereas both $\GHZ(6, 4)$ and factorized $\AME(6, 2)^{\otimes 2}$---despite identical bipartite entropies---extract $0/15$ 3-pair matchings. A polynomial-time alternating bilinear decoder scales this separation to 24-qubit $\AME(8, 8)$ ($105/105$, $r=4>3$), 48-qubit $\AME(12, 16)$ ($20/20$, $r=6>4$), and 56-qubit $\AME(14, 16)$ ($8/10$, $r=7=1.75\times$ GHZ). On star-switched interconnects, $\AME(n, 2^m)$ incurs zero extra preparation ebits relative to $\GHZ(n, 2^m)$. Recycling unused pairs on non-peak layers ($r < n/2$) into free stabilizer parity checks yields an exact closed-form fidelity boost that beats $\GHZ(6, 4)$ across all $126/126$ real OpenQASM circuits evaluated via Hybrid Dependency Hypergraphs (HDH) across six families (with $95.0\%$--$96.7\%$ acceptance), while saving up to $16.0\%$ multipartite buffers on dense parallel workloads and up to $+25.7\%$ effective round fidelity under data-qubit stall decoherence. Cross-backend simulation in \texttt{qnetbench} confirms exact agreement across the \texttt{reference}, SeQUeNCe, and NetSquid backends.
 \end{abstract}
 
 % ==============================================================================
@@ -53,7 +48,7 @@ Distributed quantum computing (DQC) architectures typically rely on point-to-poi
 
 Scaling quantum computation beyond monolithic processor limits requires modular distributed quantum computing (DQC), in which $n$ distinct quantum processing units (QPUs) execute partitioned circuits over photonic or optical-switch interconnects. Because inter-QPU entanglement generation is probabilistic and orders of magnitude slower than intra-QPU gates, compiling and scheduling inter-QPU communication is the primary bottleneck for modular architectures.
 
-Existing quantum-network routing protocols rely predominantly on two resources: bipartite Bell pairs (generated reactively on demand or pre-allocated on fixed links) and $n$-party GHZ states~\cite{meignant2019distributing,fischer2021distributing}. When inter-QPU communication schedules are dynamic or shift rapidly across circuit layers, reactive Bell generation stalls active computational data qubits in memory, whereas static Bell meshes require $O(n)$ communication qubits per QPU to cover all-to-all traffic. Pre-distributing a shared multipartite resource state is an appealing alternative, yet a GHZ state has at most one ebit across every bipartition and can therefore serve only a single point-to-point Bell pair per copy.
+Existing quantum-network routing protocols rely predominantly on two resources: bipartite Bell pairs (generated reactively on demand or pre-allocated on fixed links) and $n$-party GHZ states~\cite{meignant2019distributing,fischer2021distributing}. When inter-QPU communication schedules are dynamic or shift rapidly across circuit layers, reactive Bell generation stalls active computational data qubits in memory, whereas static Bell meshes require $O(n)$ communication qubits per QPU to cover all-to-all traffic. Pre-distributing a shared multipartite resource state is an appealing alternative, yet a GHZ state has at most one ebit across every bipartition and can serve only a single point-to-point Bell pair per copy.
 
 Absolutely Maximally Entangled (AME) states---pure $n$-party states $\AME(n, d)$ whose reduced density matrix on every subset of $\le \lfloor n/2 \rfloor$ parties is maximally mixed~\cite{helwig2012absolute,scott2004multipartite}---are natural candidates for reconfigurable multipartite entanglement buffers. However, two longstanding obstacles have prevented their adoption in DQC:
 \begin{enumerate}
@@ -63,19 +58,78 @@ Absolutely Maximally Entangled (AME) states---pure $n$-party states $\AME(n, d)$
 Recent progress on AME tensor-network decompositions~\cite{pozsgay2024tensor}, high-dimensional circuit synthesis~\cite{casas2025circuits}, and finite-field quadratic-phase certification~\cite{dahbi2025entanglement} has largely focused on monolithic processors rather than network preparation costs, single-QPU LOCC extraction, or realistic noisy interconnects.
 
 \paragraph{Contributions.}
-In this work, we resolve both obstacles and establish when $\AME(n, 2^m)$ states strictly outperform GHZ states and reactive Bell routing in modular DQC:
+We resolve both obstacles and characterize when $\AME(n, 2^m)$ states strictly outperform GHZ states and reactive Bell routing in modular DQC (illustrated in Fig.~\ref{fig:arch}):
 \begin{itemize}
   \item \textbf{Scalable qubit-hardware constructions (Theorem~\ref{thm:css-ame}):} Grouping $m = \lceil \log_2(n-1) \rceil$ communication qubits per QPU realizes $d = 2^m$ on standard qubit hardware. Binary CSS lifts of $[n, n/2, n/2+1]_{2^m}$ MDS codes produce exact qubit stabilizer $\AME(n, 2^m)$ states for arbitrary even $n$.
-  \item \textbf{Whole-node LOCC no-go vs.\ partial-qubit separation (Theorems~\ref{thm:nogo}--\ref{thm:trace-duality}):} Complete local stabilizer measurements on helper QPUs obey $r \le \lfloor n/4 \rfloor$, forcing $0/45$ 2-pair extraction on $n=6$. Under \emph{partial-qubit} single-QPU CSS measurements, full-network matching extraction reduces to a finite-field trace-orthogonality equation with tight pure-CSS threshold $t_{\max} = 2m - 1$, separating irreducible MDS $\AME(6,4)$ ($15/15$ matchings, $41/41$ universal GHZ/Bell partitions) from both $\GHZ(6,4)$ ($0/15$) and factorized $\AME(6,2)^{\otimes 2}$ ($0/15$). A polynomial-time alternating bilinear decoder scales this to 56-qubit $\AME(14,16)$ ($r = 7 = 1.75\times$ GHZ).
-  \item \textbf{Witness optimization, free non-peak heralding, and constant-copy verification (Theorem~\ref{thm:heralding}, Proposition~\ref{prop:verification}):} Global $\F_{2^m}^*$ rescaling optimizes lifted Pauli weights so Hexacode $\AME(6,4)$ ties $\GHZ(6,4)$ Bell fidelity ($0.9545$ vs.\ $0.9547$ at $F_{\mathrm{link}}=0.99$) while delivering $+50\%$ simultaneous pairs. On non-peak layers ($r < n/2$), measuring unused pairs harvests $n/2 - r$ free cross-pair stabilizer checks whose exact post-selected fidelity strictly surpasses $\GHZ(n, 2^m)$. Moreover, CSS structure enables adversarial untrusted-hub certification with only two local settings (\texttt{all-X} and \texttt{all-Z}), requiring $182$ test copies independent of $n$ and $m$.
-  \item \textbf{Topology, real-circuit, and multi-simulator validation:} On star-switched networks, $\AME(n, 2^m)$ costs $(n-1)m$ elementary ebits---identical to $\GHZ(n, 2^m)$---whereas rings/lines incur an $\Omega(n^2 m)$ cut tax where $k$-uniform relaxations ($\mathrm{Ring}\ C_6^{\otimes 2}$) sit on the Pareto frontier. Across $126$ real OpenQASM 2.0 circuits partitioned with \texttt{HDH}~\cite{grageragarces2025hdh} (six families, two partitioners), Hexacode $\AME(6,4)$ beats $\GHZ(6,4)$ fidelity on $126/126$ ($100\%$) of circuits while saving up to $16\%$--$19\%$ buffers on dense parallel workloads. Discrete-event simulation including data-qubit stall decoherence and live cross-backend runs in \texttt{qnetbench}~\cite{grageragarces2026qnetbench} (\texttt{reference}, SeQUeNCe, NetSquid) quantify the hardware operating regime.
+  \item \textbf{Whole-node LOCC no-go vs.\ partial-qubit separation (Theorems~\ref{thm:nogo}--\ref{thm:trace-duality}):} Complete local stabilizer measurements on helper QPUs obey $r \le \lfloor (n+1)/4 \rfloor$, forcing $0/45$ 2-pair extraction on $n=6$. Under \emph{partial-qubit} single-QPU CSS measurements, full-network matching extraction reduces to a finite-field trace-orthogonality equation with tight pure-CSS threshold $t_{\max} = 2m - 1$, separating irreducible MDS $\AME(6,4)$ ($15/15$ matchings, $41/41$ universal GHZ/Bell partitions) from both $\GHZ(6,4)$ ($0/15$) and factorized $\AME(6,2)^{\otimes 2}$ ($0/15$). A polynomial-time alternating bilinear decoder scales this to 56-qubit $\AME(14,16)$ ($r = 7 = 1.75\times$ GHZ).
+  \item \textbf{Witness optimization, free non-peak heralding, and constant-copy verification (Theorem~\ref{thm:heralding}, Proposition~\ref{prop:verification}):} Global $\F_{2^m}^*$ rescaling optimizes lifted Pauli weights so Hexacode $\AME(6,4)$ ties $\GHZ(6,4)$ Bell fidelity ($0.9545$ vs.\ $0.9547$ at $F_{\mathrm{link}}=0.99$) while delivering $+50\%$ simultaneous pairs. On non-peak layers ($r < n/2$), measuring unused pairs harvests $n/2 - r$ free cross-pair stabilizer checks whose exact post-selected fidelity strictly surpasses $\GHZ(n, 2^m)$. Moreover, CSS structure enables adversarial untrusted-hub certification with only two local settings (\texttt{all-X}, \texttt{all-Z}) in $182$ test copies independent of $n$ and $m$.
+  \item \textbf{Topology, real-circuit, and multi-simulator validation:} On star-switched networks, $\AME(n, 2^m)$ incurs zero preparation ebit overhead relative to $\GHZ(n, 2^m)$, whereas rings/lines incur an $\Omega(n^2 m)$ cut tax where $k$-uniform relaxations ($\mathrm{Ring}\ C_6^{\otimes 2}$) sit on the Pareto frontier. Across $126$ real OpenQASM 2.0 circuits partitioned with \texttt{HDH}~\cite{grageragarces2025hdh} (six families, two partitioners), Hexacode $\AME(6,4)$ beats $\GHZ(6,4)$ fidelity on $126/126$ ($100\%$) of circuits while saving up to $16.0\%$ buffers on dense workloads. Discrete-event simulation including data-qubit stall decoherence and live cross-backend runs in \texttt{qnetbench}~\cite{grageragarces2026qnetbench} (\texttt{reference}, SeQUeNCe, NetSquid) quantify the hardware operating regime.
 \end{itemize}
+
+\begin{figure*}[tp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  hub/.style={circle, draw=blue!70!black, fill=blue!10, thick, minimum size=1.05cm, align=center},
+  qpu/.style={rectangle, rounded corners=3pt, draw=teal!70!black, fill=teal!8, thick, minimum width=1.15cm, minimum height=0.52cm, align=center},
+  stagebox/.style={rectangle, rounded corners=4pt, draw=black!35, dashed, inner sep=6pt},
+  modebox/.style={rectangle, rounded corners=4pt, draw=black!60, fill=gray!6, thick, align=left, inner sep=5pt, text width=4.65cm}
+]
+  % Stage 1: Offline Star Prep
+  \node[hub] (H) at (0, 0) {\textbf{Hub}\\\scriptsize CSS Enc.};
+  \foreach \i/\ang in {0/90, 1/30, 2/-30, 3/-90, 4/-150, 5/150} {
+    \node[qpu] (Q\i) at (\ang:1.95cm) {\scriptsize QPU \i};
+    \draw[<->, blue!60!black, thick] (H) -- (Q\i);
+  }
+  \node[align=center, below=0.18cm of Q3] (S1lbl) {\textbf{(1) Offline Star Prep}\\$m$ ebits/QPU (same as GHZ)};
+
+  % Arrow Stage 1 -> Stage 2
+  \draw[->, very thick, black!75] (2.85, 0) -- node[above, align=center]{\scriptsize Dynamic\\\scriptsize matching $M$} (4.45, 0);
+
+  % Stage 2: Runtime Partial-CSS Single-QPU LOCC
+  \node[modebox, fill=blue!5, draw=blue!55!black, text width=3.5cm, align=center] (S2) at (6.5, 0) {%
+    \textbf{(2) Partial-CSS LOCC}\\[3pt]
+    \scriptsize Each QPU keeps 1 qubit,\\
+    measures $m-1$ local Paulis:\\[2pt]
+    $u_j \in U$: $A_{u_j} = \ker\Tr(\beta_j \cdot)$ ($X$)\\
+    $v_k \in V$: $B_{v_k} = \ker\langle \alpha_k,\cdot\rangle_2$ ($Z$)\\[3pt]
+    \textbf{1 classical round (1 slot)}
+  };
+
+  % Arrows Stage 2 -> Stage 3 modes
+  \draw[->, very thick, teal!70!black] (8.55, 0.55) -- (9.55, 1.05);
+  \draw[->, very thick, purple!70!black] (8.55, -0.55) -- (9.55, -1.05);
+
+  % Stage 3A: Peak Layer
+  \node[modebox, draw=teal!70!black, fill=teal!6] (S3A) at (12.15, 1.15) {%
+    \textbf{(3a) Peak Layer ($r = n/2$)}\\[-1pt]
+    \scriptsize $\bullet$ $3$ simultaneous Bell pairs on $6$ QPUs ($15/15$ matchings, $+50\%$ vs.\ GHZ)\\
+    $\bullet$ $41/41$ universal GHZ/Bell partitions\\
+    $\bullet$ Ties GHZ fidelity ($0.9545$ vs.\ $0.9547$)
+  };
+
+  % Stage 3B: Non-Peak Layer
+  \node[modebox, draw=purple!70!black, fill=purple!5] (S3B) at (12.15, -1.15) {%
+    \textbf{(3b) Non-Peak Layer ($r < n/2$)}\\[-1pt]
+    \scriptsize $\bullet$ Measure $d = n/2 - r$ unused pairs in $Z\otimes Z$ or $X\otimes X$\\
+    $\bullet$ Harvests $d$ \textbf{free} cross-pair parity checks\\
+    $\bullet$ Beats GHZ fidelity on \textbf{126/126} real circuits
+  };
+\end{tikzpicture}%
+}
+\caption{End-to-end architecture of a Star-switched $\AME(n, 2^m)$ reconfigurable entanglement buffer. (1) Offline, the central hub prepares an MDS CSS $\AME(n, 2^m)$ state locally and teleports $m$ communication qubits to each QPU at identical elementary-link cost to $\GHZ(n, 2^m)$. (2) When a dynamic communication layer arrives, each QPU executes $m-1$ local CSS Pauli measurements derived from Theorem~\ref{thm:trace-duality} and broadcasts its outcomes in one classical slot. (3a) Peak layers extract $r = n/2 > m$ simultaneous Bell pairs (or arbitrary multipartite GHZ/Bell hyperedge cuts). (3b) Non-peak layers recycle unused pairs into free error-heralding checks (Theorem~\ref{thm:heralding}), strictly surpassing $\GHZ(n, 2^m)$ fidelity across all workloads.}
+\label{fig:arch}
+\end{figure*}
 
 % ==============================================================================
 \section{System Model}
 \label{sec:model}
 
 We model a modular DQC network of $n$ QPUs indexed by $\{0, \dots, n-1\}$, where each QPU $p$ dedicates $m$ communication qubits (Hilbert space $\mathcal{H}_p = (\C^2)^{\otimes m} \cong \C^{2^m}$) and holds $q_{\mathrm{data}}$ active computational data qubits. Local multi-qubit Clifford operations and projective measurements within a single QPU are free; quantum communication across distinct QPUs consumes elementary bipartite Bell pairs over a physical interconnect graph $G_{\mathrm{net}}$ (star/optical switch, line, or ring).
+
+On a star interconnect, we distinguish two hardware realizations: (i) a \textbf{dedicated central switch} (with no local data qubits at the hub), which teleports $m$ qubits to each of the $n$ QPUs using $nm$ elementary Bell pairs; and (ii) a \textbf{QPU-as-hub star} (where QPU~$0$ sits at the center and keeps its own $m$ qubits locally), consuming $(n-1)m$ elementary Bell pairs. Crucially, in \emph{both} realizations, $\AME(n, 2^m)$ and $\GHZ(n, 2^m)$ consume the exact same number of elementary links. In our noisy-link analysis (Sec.~\ref{sec:noise}), we conservatively model depolarizing noise on all $n$ QPUs' communication qubits (dedicated-switch worst case; QPU-as-hub yields strictly higher fidelity because hub qubits suffer zero link noise).
 
 Each elementary Bell pair generated on link $p$ is modeled as a Werner state of fidelity $F_p$, equivalently a single-qubit depolarizing channel with parameter $\lambda_p = 1 - \frac{4}{3}(1 - F_p)$ acting on each teleported communication qubit. A pure $N$-qubit stabilizer state $\ket{\psi}$ ($N = nm$) with stabilizer group $\mathcal{S}$ has exact bipartition entanglement entropy (in ebits) across any QPU subset $A \subseteq \{0, \dots, n-1\}$~\cite{fattal2004entanglement}:
 \begin{equation}
@@ -87,7 +141,7 @@ where $G_A$ is the restriction of the $N \times 2N$ binary check matrix of $\mat
 At runtime, a circuit partition emits a temporal sequence of communication layers, packed via edge-coloring into vertex-disjoint matchings $M = \{(u_1, v_1), \dots, (u_r, v_r)\}$ ($r \le \lfloor n/2 \rfloor$). The goal of a pre-distributed buffer state $\ket{\psi}$ is to extract $r$ simultaneous decoupled Bell pairs on $M$ using strictly single-QPU LOCC (local Clifford measurements plus one round of classical Pauli-frame signaling).
 
 % ==============================================================================
-\section{Scalable Qubit-Hardware \texorpdfstring{$\AME(n, 2^m)$}{AME(n, 2^m)} Constructions}
+\section{Scalable Qubit-Hardware \texorpdfstring{$\AME(n, 2^m)$}{AME(n, 2\string^m)} Constructions}
 \label{sec:constructions}
 
 \begin{theorem}[CSS Multi-Qubit QPU $\AME(n, 2^m)$ Construction]
@@ -105,32 +159,31 @@ The stabilizer group $\mathcal{S}$ of $\ket{\Psi_C}$ is generated by $tm$ indepe
 \[
   \Tr_{\F_{2^m}/\F_2}(x y) = \langle x, G_{\Tr} y \rangle_2.
 \]
-Hence $z \in C^{\perp_2}$ if and only if $G_{\Tr}^{-1}(z_p)$ defines a vector in the $\F_{2^m}$-Euclidean dual $C^{\perp_q}$, i.e., $C^{\perp_2} = G_{\Tr}^{\otimes n}(C^{\perp_q})$. Since $C$ is an $[n, t, t+1]_{2^m}$ MDS code, its Euclidean dual $C^{\perp_q}$ is also $[n, t, t+1]_{2^m}$ MDS. Because $G_{\Tr}$ acts invertibly and independently on each QPU block $\F_2^m$, it preserves $\F_{2^m}$-symbol Hamming weight (number of non-zero QPU blocks): every non-zero $c \in C$ and every non-zero $z \in C^{\perp_2}$ has QPU support at least $t + 1$. Consequently, every non-identity stabilizer $X(c)Z(z) \in \mathcal{S}$ has QPU support $\supp_{\mathrm{QPU}}(c) \cup \supp_{\mathrm{QPU}}(z) \ge t + 1$. Thus no non-identity stabilizer is supported on any subset $A$ of $|A| \le t$ QPUs, which implies $\rank_{\F_2}(G_A) = 2|A|m$ and $E(A) = |A|m$ by~\eqref{eq:stab-entropy}.
+Hence $z \in C^{\perp_2}$ if and only if $G_{\Tr}^{-1}(z_p)$ defines a vector in the $\F_{2^m}$-Euclidean dual $C^{\perp_q}$, i.e., $C^{\perp_2} = G_{\Tr}^{\otimes n}(C^{\perp_q})$. Since $C$ is an $[n, t, t+1]_{2^m}$ MDS code, its Euclidean dual $C^{\perp_q}$ is also $[n, t, t+1]_{2^m}$ MDS. Because $G_{\Tr}$ acts invertibly and independently on each QPU block $\F_2^m$, it preserves $\F_{2^m}$-symbol Hamming weight: every non-zero $c \in C$ and every non-zero $z \in C^{\perp_2}$ has QPU support at least $t + 1$. Consequently, every non-identity stabilizer $X(c)Z(z) \in \mathcal{S}$ has QPU support $|\supp_{\mathrm{QPU}}(c) \cup \supp_{\mathrm{QPU}}(z)| \ge t + 1$. Thus no non-identity stabilizer is supported on any subset $A$ of $|A| \le t$ QPUs, which implies $\rank_{\F_2}(G_A) = 2|A|m$ and $E(A) = |A|m$ by~\eqref{eq:stab-entropy}.
 \end{proof}
 
-Table~\ref{tab:constructions} summarizes exact constructions verified directly via~\eqref{eq:stab-entropy}. Notice that scaling to $n$ QPUs requires only $m = \lceil \log_2(n-1) \rceil = O(\log n)$ communication qubits per QPU, compared to $O(n)$ for a pre-allocated all-to-all Bell mesh.
+Table~\ref{tab:constructions} summarizes exact constructions verified directly via~\eqref{eq:stab-entropy}. Scaling to $n$ QPUs requires only $m = \lceil \log_2(n-1) \rceil = O(\log n)$ communication qubits per QPU, compared to $O(n)$ for a pre-allocated all-to-all Bell mesh.
 
 \begin{table}[t]
 \centering
 \caption{Exact qubit stabilizer $\AME(n, 2^m)$ states verified via~\eqref{eq:stab-entropy} across all $\binom{n}{\lfloor n/2 \rfloor}$ balanced bipartitions.}
 \label{tab:constructions}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{llrrrr}
 \toprule
-State & Construction & QPUs ($n$) & $m$/QPU & Total Qubits ($N$) & Balanced Cut $E(A)$ \\
+State & Construction & $n$ & $m$ & $N$ & $E(A)$ \\
 \midrule
-$\AME(5, 2)$ & 5-cycle graph $C_5$ & 5 & 1 & 5 & 2 ebits \\
-$\AME(6, 2)$ & Wheel graph $W_6$ & 6 & 1 & 6 & 3 ebits \\
-$\AME(4, 4)$ & Reed--Solomon CSS $[4, 2, 3]_4$ & 4 & 2 & 8 & 4 ebits \\
-$\AME(6, 4)$ & Hexacode CSS $[6, 3, 4]_4$ & 6 & 2 & 12 & 6 ebits \\
-$\AME(6, 2)^{\otimes 2}$ & Factorized $W_6^{\otimes 2}$ & 6 & 2 & 12 & 6 ebits \\
-$\AME(8, 8)$ & Reed--Solomon CSS $[8, 4, 5]_8$ & 8 & 3 & 24 & 12 ebits \\
-$\AME(10, 16)$ & Reed--Solomon CSS $[10, 5, 6]_{16}$ & 10 & 4 & 40 & 20 ebits \\
-$\AME(12, 16)$ & Reed--Solomon CSS $[12, 6, 7]_{16}$ & 12 & 4 & 48 & 24 ebits \\
-$\AME(14, 16)$ & Reed--Solomon CSS $[14, 7, 8]_{16}$ & 14 & 4 & 56 & 28 ebits \\
+$\AME(5, 2)$ & 5-cycle graph $C_5$ & 5 & 1 & 5 & 2 \\
+$\AME(6, 2)$ & Wheel graph $W_6$ & 6 & 1 & 6 & 3 \\
+$\AME(4, 4)$ & RS CSS $[4, 2, 3]_4$ & 4 & 2 & 8 & 4 \\
+$\AME(6, 4)$ & Hexacode CSS $[6, 3, 4]_4$ & 6 & 2 & 12 & 6 \\
+$\AME(6, 2)^{\otimes 2}$ & Factorized $W_6^{\otimes 2}$ & 6 & 2 & 12 & 6 \\
+$\AME(8, 8)$ & RS CSS $[8, 4, 5]_8$ & 8 & 3 & 24 & 12 \\
+$\AME(10, 16)$ & RS CSS $[10, 5, 6]_{16}$ & 10 & 4 & 40 & 20 \\
+$\AME(12, 16)$ & RS CSS $[12, 6, 7]_{16}$ & 12 & 4 & 48 & 24 \\
+$\AME(14, 16)$ & RS CSS $[14, 7, 8]_{16}$ & 14 & 4 & 56 & 28 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 % ==============================================================================
@@ -139,68 +192,80 @@ $\AME(14, 16)$ & Reed--Solomon CSS $[14, 7, 8]_{16}$ & 14 & 4 & 56 & 28 ebits \\
 
 \subsection{Whole-Node Helper Bottleneck}
 
-A natural first attempt to route $r$ simultaneous pairs from an $\AME(n, 2^m)$ state is to designate $h = n - 2r$ helper QPUs that perform complete local stabilizer measurements (measuring a maximal commuting subgroup $M_j$ of size $2^m$ on each helper $j \in H$), leaving the $2r$ target QPUs decoupled into $r$ full-bandwidth $m$-ebit pairs. The following theorem proves this strategy hits a severe ceiling.
+A natural first attempt to route $r$ simultaneous pairs from an $\AME(n, 2^m)$ state is to designate $h = n - 2r$ helper QPUs that perform complete local stabilizer measurements (measuring a maximal commuting subgroup $M_j$ of size $2^m$ on each helper $j \in H$), leaving the $2r$ target QPUs decoupled into $r$ full-bandwidth $m$-ebit pairs.
 
 \begin{theorem}[Whole-Node Helper LOCC No-Go]
 \label{thm:nogo}
 Let $\ket{\psi}$ be any stabilizer $\AME(n, 2^m)$ state ($n \ge 4$, QPU distance $D = \lfloor n/2 \rfloor + 1$). If $h = n - 2r$ helper QPUs perform complete local stabilizer measurements to isolate at least one full-bandwidth decoupled pair $\{u, v\}$ ($E(\{u, v\}) = 0$, $E(\{u\}) = m$), then
 \begin{equation}
-  r \le \left\lfloor \frac{n}{4} \right\rfloor.
+  r \le \left\lfloor \frac{\lceil n/2 \rceil}{2} \right\rfloor = \left\lfloor \frac{n + 1}{4} \right\rfloor.
   \label{eq:nogo}
 \end{equation}
+In particular, for all even $n$, $r \le \lfloor n/4 \rfloor$, and for $n \in \{4, 5, 6\}$, $r \le 1$.
 \end{theorem}
 
 \begin{proof}
-Isolating $\{u, v\}$ in the post-measurement pure state requires $E(\{u, v\}) = 0$, so the post-measurement stabilizer group must contain an abelian subgroup $P_{uv}$ of $\F_2$-dimension $2m$ supported purely on $\{u, v\}$. Every $P \in P_{uv}$ arises from a pre-measurement stabilizer $P \otimes Q_H \in \mathcal{S}$ with $Q_H \in M_H = \bigotimes_{j \in H} M_j \cong (\F_2^m)^h$. Two distinct $P \neq P' \in P_{uv}$ cannot share the same $Q_H$, because $(P P') \otimes I_H \in \mathcal{S}$ would have QPU weight at most $2 < D$ (as $n \ge 4 \implies D \ge 3$). Hence the lifting map $P \mapsto Q_H$ is injective, embedding a subspace $W \subseteq M_H$ of $\F_2$-dimension $2m$ (cardinality $2^{2m} = d^2$). Moreover, for every non-identity $Q_H \in W$, $P \otimes Q_H \in \mathcal{S}$ has QPU weight at least $D$, so $\wt_{\mathrm{QPU}}(Q_H) \ge D - 2$. Viewing $W$ as a code of length $h$ over alphabet size $d = 2^m$ with minimum symbol distance $\ge D - 2$, the Singleton bound gives
-\[
-  d^2 = |W| \le d^{\,h - (D - 2) + 1} \implies 2 \le h - D + 3 = (n - 2r) - \left(\left\lfloor \frac{n}{2} \right\rfloor + 1\right) + 3.
-\]
-Rearranging yields $2r \le n - \lfloor n/2 \rfloor = \lceil n/2 \rceil$, and for even $n$ (or taking floors since $r$ is integer and $n=5 \implies D=3, h=1 \implies 2 \le 1$), $r \le \lfloor n/4 \rfloor$.
+Isolating $\{u, v\}$ in the post-measurement pure state requires $E(\{u, v\}) = 0$, so the post-measurement stabilizer group must contain an abelian subgroup $P_{uv}$ of $\F_2$-dimension $2m$ supported purely on $\{u, v\}$. Every $P \in P_{uv}$ arises from a pre-measurement stabilizer $P \otimes Q_H \in \mathcal{S}$ with $Q_H \in M_H = \bigotimes_{j \in H} M_j \cong (\F_2^m)^h$. Two distinct $P \neq P' \in P_{uv}$ cannot share the same $Q_H$, because $(P P') \otimes I_H \in \mathcal{S}$ would have QPU weight at most $2 < D$ (since $n \ge 4 \implies D \ge 3$). Hence the lifting map $P \mapsto Q_H$ is injective, embedding a subspace $W \subseteq M_H$ of cardinality $|W| = 2^{2m} = d^2$ ($d = 2^m$). For every non-identity $Q_H \in W$, $P \otimes Q_H \in \mathcal{S}$ has QPU weight at least $D$, so $\wt_{\mathrm{QPU}}(Q_H) \ge D - 2$. Applying the Singleton bound to $W$ as a code of length $h$ over alphabet $d$ with minimum symbol distance $\ge D - 2$ yields
+\begin{align*}
+  d^2 &\le d^{\,h - (D - 2) + 1} \\
+  \implies 2 &\le (n - 2r) - \left(\left\lfloor \frac{n}{2} \right\rfloor + 1\right) + 3 \\
+  &= \left\lceil \frac{n}{2} \right\rceil - 2r + 2.
+\end{align*}
+Rearranging gives $2r \le \lceil n/2 \rceil$, hence $r \le \lfloor \lceil n/2 \rceil / 2 \rfloor = \lfloor (n+1)/4 \rfloor$.
 \end{proof}
 
-In particular, for $n = 6$ ($m \ge 1$), Theorem~\ref{thm:nogo} forces $r \le 1$: both $\AME(6, 2)$ and $\AME(6, 4)$ achieve $0/45$ for $r = 2$ simultaneous pairs under whole-node helper measurements, strictly outperformed by 2-uniform graph states ($C_6$ and $2\times 3$ Grid: $6/45$) and sparse 1-uniform trees (up to $9/45$ in a 1,386-graph sweep).
+For $n = 6$ ($m \ge 1$), Theorem~\ref{thm:nogo} forces $r \le 1$: both $\AME(6, 2)$ and $\AME(6, 4)$ achieve $0/45$ for $r = 2$ simultaneous pairs under whole-node helper measurements, strictly outperformed by 2-uniform graph states ($C_6$ and $2\times 3$ Grid: $6/45$) and sparse 1-uniform trees (up to $9/45$ in a 1,386-graph sweep).
 
 \subsection{Partial-Qubit Single-QPU LOCC Separation via Trace-Orthogonality Duality}
 
-On multi-qubit QPUs ($m \ge 2$), each QPU need not act as an all-or-nothing helper: it can measure $m - 1$ commuting local Pauli operators and retain one active communication qubit.
+On multi-qubit QPUs ($m \ge 2$), each QPU can measure $m - 1$ commuting local Pauli operators and retain one active communication qubit.
 
 \begin{theorem}[Trace-Orthogonality Duality for Partial-CSS Routing]
 \label{thm:trace-duality}
 Let $\ket{\Psi_C}$ be an MDS CSS $\AME(n, 2^m)$ state ($n = 2t$) from Theorem~\ref{thm:css-ame}, and let $M = \{(u_1, v_1), \dots, (u_t, v_t)\}$ be a target perfect matching partitioned into $U = (u_1, \dots, u_t)$ and $V = (v_1, \dots, v_t)$. Put the generator matrix of $C$ in systematic form $G = [M_{UV} \mid I_t]$ with $I_t$ on $V$ and $M_{UV} \in \F_{2^m}^{t \times t}$ on $U$. For any $\alpha_1, \dots, \alpha_t, \beta_1, \dots, \beta_t \in \F_{2^m}^*$, measuring the $(m-1)$-dimensional local $X$-hyperplane $A_{u_j} = \{x \in \F_{2^m} : \Tr_{\F_{2^m}/\F_2}(\beta_j x) = 0\}$ on each $u_j \in U$ and the $(m-1)$-dimensional local $Z$-hyperplane $B_{v_k} = \{w \in \F_2^m : \langle \alpha_k, w \rangle_2 = 0\}$ on each $v_k \in V$ extracts all $t = n/2$ simultaneous decoupled Bell pairs on $M$ if and only if
 \begin{equation}
-  \Tr_{\F_{2^m}/\F_2}\!\big(\alpha_k \cdot (M_{UV})_{k, j} \cdot \beta_j\big) = \delta_{k, j} \qquad \forall k, j \in \{1, \dots, t\}.
+  \Tr_{\F_{2^m}/\F_2}\!\big(\alpha_k (M_{UV})_{k, j} \beta_j\big) = \delta_{k, j}
   \label{eq:trace-orthog}
 \end{equation}
+for all $k, j \in \{1, \dots, t\}$.
 \end{theorem}
 
 \begin{proof}
-Since $A_{u_j}$ is a hyperplane in $\F_2^m$ and $B_{v_k}$ is a hyperplane in $\F_2^m$, the $nm - n$ local measurements commute and leave exactly one active qubit per QPU. Because $C$ has systematic generator $G = [M_{UV} \mid I_t]$, its $k$-th row scaled by $\alpha_k \in \F_{2^m}^*$ gives an $X$-stabilizer $c^{(k)} \in C$ with $c^{(k)}_{v_r} = \alpha_k \delta_{k,r}$ and $c^{(k)}_{u_j} = \alpha_k (M_{UV})_{k,j}$. By definition of $B_{v_k}$, $\langle c^{(k)}_{v_k}, B_{v_k} \rangle_2 = 0$ (and $c^{(k)}_{v_r} = 0$ for $r \neq k$), so $X(c^{(k)})$ commutes with all $Z$-measurements on $V$ and acts non-trivially on the surviving qubit of $v_k$. Modulo the $X$-measurements $A_{u_j}$ on $U$, $X(c^{(k)})$ vanishes on $u_j$ ($j \neq k$) and acts non-trivially on $u_k$ if and only if $\Tr(\beta_j \alpha_k (M_{UV})_{k,j}) = \delta_{k,j}$, which is~\eqref{eq:trace-orthog}.
+Since $A_{u_j}$ and $B_{v_k}$ are hyperplanes in $\F_2^m$, the $nm - n$ local measurements commute and leave one active qubit per QPU. Because $G = [M_{UV} \mid I_t]$, scaling row $k$ by $\alpha_k \in \F_{2^m}^*$ gives an $X$-stabilizer $c^{(k)} \in C$ with $c^{(k)}_{v_r} = \alpha_k \delta_{k,r}$ and $c^{(k)}_{u_j} = \alpha_k (M_{UV})_{k,j}$. By definition of $B_{v_k}$, $\langle c^{(k)}_{v_k}, B_{v_k} \rangle_2 = 0$ (and $c^{(k)}_{v_r} = 0$ for $r \neq k$), so $X(c^{(k)})$ commutes with all $Z$-measurements on $V$ and acts non-trivially on $v_k$'s surviving qubit. Modulo $A_{u_j}$ on $U$, $X(c^{(k)})$ vanishes on $u_j$ ($j \neq k$) and acts non-trivially on $u_k$ iff $\Tr(\beta_j \alpha_k (M_{UV})_{k,j}) = \delta_{k,j}$, which is~\eqref{eq:trace-orthog}.
 
-Dually, over characteristic $2$, the Euclidean parity-check matrix of $C$ is $H = [I_t \mid M_{UV}^T]$. By Theorem~\ref{thm:css-ame}, scaling row $j$ of $H$ by $\beta_j$ and applying $G_{\Tr}^{\otimes n}$ yields a $Z$-stabilizer $d^{(j)} \in C^{\perp_2}$ with $d^{(j)}_{u_k} = G_{\Tr}(\beta_j)\delta_{k,j}$ and $d^{(j)}_{v_k} = G_{\Tr}(\beta_j (M_{UV})_{k,j})$. Since $\langle x, G_{\Tr}(\beta_j) \rangle_2 = \Tr(\beta_j x) = 0$ for all $x \in A_{u_j}$, $Z(d^{(j)})$ commutes with all $X$-measurements on $U$ and acts non-trivially only on the surviving qubit of $u_j$. Modulo $B_{v_k}$ on $V$, $Z(d^{(j)})$ vanishes on $v_k$ ($k \neq j$) and acts non-trivially on $v_j$ iff $\langle \alpha_k, d^{(j)}_{v_k} \rangle_2 = \Tr(\alpha_k (M_{UV})_{k,j} \beta_j) = \delta_{k,j}$---identical to~\eqref{eq:trace-orthog}. Thus $X(c^{(k)})$ and $Z(d^{(k)})$ induce a pair of commuting, independent, anticommuting-on-$u_k$ Bell stabilizers supported solely on $\{u_k, v_k\}$ for every $k = 1, \dots, t$.
+Dually, over characteristic $2$, the Euclidean parity-check matrix of $C$ is $H = [I_t \mid M_{UV}^T]$. By Theorem~\ref{thm:css-ame}, scaling row $j$ of $H$ by $\beta_j$ and applying $G_{\Tr}^{\otimes n}$ yields a $Z$-stabilizer $d^{(j)} \in C^{\perp_2}$ with $d^{(j)}_{u_k} = G_{\Tr}(\beta_j)\delta_{k,j}$ and $d^{(j)}_{v_k} = G_{\Tr}(\beta_j (M_{UV})_{k,j})$. Since $\langle x, G_{\Tr}(\beta_j) \rangle_2 = \Tr(\beta_j x) = 0$ for all $x \in A_{u_j}$, $Z(d^{(j)})$ commutes with all $X$-measurements on $U$ and acts non-trivially only on $u_j$'s surviving qubit. Modulo $B_{v_k}$ on $V$, $Z(d^{(j)})$ vanishes on $v_k$ ($k \neq j$) and acts non-trivially on $v_j$ iff $\langle \alpha_k, d^{(j)}_{v_k} \rangle_2 = \Tr(\alpha_k (M_{UV})_{k,j} \beta_j) = \delta_{k,j}$---identical to~\eqref{eq:trace-orthog}.
+
+Finally, to verify that $X(c^{(k)})$ and $Z(d^{(k)})$ stabilize a genuinely entangled Bell pair (rather than a product state) on $\{u_k, v_k\}$, compute their local symplectic inner product on $u_k$:
+\begin{align*}
+  \langle c^{(k)}_{u_k}, d^{(k)}_{u_k} \rangle_2
+  &= \langle \alpha_k (M_{UV})_{k,k},\; G_{\Tr}(\beta_k) \rangle_2 \\
+  &= \Tr_{\F_{2^m}/\F_2}\!\big(\alpha_k (M_{UV})_{k,k} \beta_k\big) = 1.
+\end{align*}
+Identically, $\langle c^{(k)}_{v_k}, d^{(k)}_{v_k} \rangle_2 = \Tr(\alpha_k (M_{UV})_{k,k} \beta_k) = 1$. Thus the two induced stabilizers anticommute locally on both $u_k$ and $v_k$, commute globally, and generate a decoupled 1-ebit Bell state on each $(u_k, v_k) \in M$.
 \end{proof}
 
-\begin{remark}[Exact Pure-CSS Scaling Threshold $t_{\max} = 2m - 1$]
-Up to global rescaling $(\alpha, \beta) \mapsto (c\alpha, c^{-1}\beta)$ ($c \in \F_{2^m}^*$), equation~\eqref{eq:trace-orthog} imposes $t^2$ binary constraints on $(2t - 1)m$ binary degrees of freedom. Non-negative bit surplus $(2t - 1)m - t^2 \ge 0$ yields the sharp threshold
+\begin{remark}[Exact Pure-CSS Threshold $t_{\max} = 2m - 1$]
+Up to global rescaling $(\alpha, \beta) \mapsto (c\alpha, c^{-1}\beta)$ ($c \in \F_{2^m}^*$), equation~\eqref{eq:trace-orthog} imposes $t^2$ binary constraints on $(2t - 1)m$ binary degrees of freedom. Non-negative bit surplus $t^2 - 2mt + m \le 0$ requires $t \le m + \sqrt{m^2 - m}$. For every integer $m \ge 2$, $(m-1)^2 < m^2 - m < (m - \tfrac{1}{2})^2$, so $2m - 1 < m + \sqrt{m^2 - m} < 2m - \tfrac{1}{2}$, yielding the exact integer threshold
 \begin{equation}
-  t \le 2m - 1 \quad \text{(for } m \ge 2\text{)},
+  t \le 2m - 1,
   \label{eq:threshold}
 \end{equation}
-providing up to nearly $2\times$ the information-theoretic simultaneous-pair ceiling $r \le m$ of $\GHZ(n, 2^m)$.
+nearly doubling the simultaneous-pair ceiling $r \le m$ of $\GHZ(n, 2^m)$.
 \end{remark}
 
 \paragraph{Polynomial-time alternating bilinear decoder and separation.}
-To solve~\eqref{eq:trace-orthog} at scale without brute force, we alternate exact column-wise optimization over $\beta_j \in \F_{2^m}^*$ (for fixed $\alpha$) and row-wise optimization over $\alpha_k \in \F_{2^m}^*$ (for fixed $\beta$), with $O(t^2 2^m)$ cost per iteration. Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling}(b) confirm that this decoder achieves $100\%$ coverage for $n \le 12$ (48 qubits) and reaches the exact threshold $t = 2m - 1$ on 56-qubit $\AME(14, 16)$ ($8/10$ random matchings, $r = 7 = 1.75\times$ GHZ), dropping sharply to $0/5$ at overconstrained 64-qubit $\AME(16, 16)$ (surplus $-4$ bits).
+To solve~\eqref{eq:trace-orthog} at scale, we alternate exact column-wise optimization over $\beta_j \in \F_{2^m}^*$ (for fixed $\alpha$) and row-wise optimization over $\alpha_k \in \F_{2^m}^*$ (for fixed $\beta$) at $O(t^2 2^m)$ cost per iteration. Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling}(b) confirm $100\%$ coverage for $n \le 12$ (48 qubits) and reach the exact threshold $t = 2m - 1$ on 56-qubit $\AME(14, 16)$ ($8/10$ matchings, $r = 7 = 1.75\times$ GHZ), dropping sharply to $0/5$ at overconstrained 64-qubit $\AME(16, 16)$ (surplus $-4$ bits).
 
-Strikingly, on 6 QPUs ($m=2$), factorized $\AME(6, 2)^{\otimes 2}$ ($W_6^{\otimes 2}$) achieves $0/15$ under local 2-qubit CSS measurements (the same as $\GHZ(6, 4)$), despite possessing identical maximal entanglement across all 20 balanced bipartitions as Hexacode $\AME(6, 4)$ ($15/15$). Thus single-QPU LOCC routing power depends on the irreducible $\F_{2^m}$ algebraic structure, not merely bipartite entropy.
+Strikingly, on $6$ QPUs ($m=2$), factorized $\AME(6, 2)^{\otimes 2}$ ($W_6^{\otimes 2}$) achieves $0/15$ under local 2-qubit CSS measurements (the same as $\GHZ(6, 4)$), despite possessing identical maximal entanglement across all $20$ balanced bipartitions as Hexacode $\AME(6, 4)$ ($15/15$). Single-QPU LOCC routing power thus depends on the irreducible $\F_{2^m}$ algebraic structure, not merely bipartite entropy.
 
-\begin{table}[t]
+\begin{table*}[tp]
 \centering
 \caption{Partial-CSS simultaneous perfect-matching extraction via Theorem~\ref{thm:trace-duality} and our polynomial-time alternating bilinear decoder, verified independently on full binary stabilizer states up to 56 qubits.}
 \label{tab:scaling}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrr}
 \toprule
-State & $N$ (q) & Pairs $t$ vs.\ GHZ $m$ & Surplus (bits) & Solved & Time (s) & Stabilizer Verified \\
+State & $N$ (qubits) & Pairs $t$ vs.\ GHZ $m$ & Surplus (bits) & Solved & Time (s) & Stabilizer Verified \\
 \midrule
 $\AME(4, 4)$ [RS $\F_4$] & 8 & $2$ vs.\ $2$ ($1.00\times$) & $+2$ & 3 / 3 (100\%) & 0.00 & Yes \\
 $\AME(6, 4)$ [Hexacode] & 12 & $3$ vs.\ $2$ ($1.50\times$) & $+1$ & 15 / 15 (100\%) & 0.00 & Yes \\
@@ -212,7 +277,7 @@ $\AME(14, 16)$ [RS $\F_{16}$] & 56 & $\mathbf{7}$ \textbf{vs.\ } $\mathbf{4}$ ($
 $\AME(16, 16)$ [RS $\F_{16}$] & 64 & $8$ vs.\ $4$ ($2.00\times$) & $-4$ & 0 / 5 (0\%) & 59.7 & Overconstrained \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
 \begin{proposition}[100\% Universal Hypergraph-Cut Routing on 6 QPUs]
 \label{prop:hypergraph}
@@ -225,14 +290,14 @@ There are $41$ full-network partitions of $6$ QPUs into entangled components of 
 
 \subsection{Exact Pauli-Frame Propagation and Witness Optimization}
 
-When a central star switch prepares $\ket{\Psi_C}$ locally and teleports $m$ qubits to each QPU $p$ over Werner links of fidelity $F_p$ ($\lambda_p = 1 - \frac{4}{3}(1-F_p)$), an error $E$ flips the post-measurement stabilizer $S_X^{(k)}$ (resp.\ $S_Z^{(k)}$) of extracted pair $(u_k, v_k)$ iff $E$ anticommutes with the lifted original stabilizer $\tilde{S}_X^{(k)} = X(c^{(k)})$ (resp.\ $\tilde{S}_Z^{(k)} = Z(d^{(k)})$). Under i.i.d.\ link fidelity $F_{\mathrm{link}}$ ($\lambda$), the exact Bell fidelity of pair $k$ is
+Under dedicated-switch star preparation over Werner links of fidelity $F_p$ ($\lambda_p = 1 - \frac{4}{3}(1-F_p)$), an error $E$ flips the post-measurement stabilizer $S_X^{(k)}$ (resp.\ $S_Z^{(k)}$) of extracted pair $(u_k, v_k)$ iff $E$ anticommutes with the lifted original stabilizer $\tilde{S}_X^{(k)} = X(c^{(k)})$ (resp.\ $\tilde{S}_Z^{(k)} = Z(d^{(k)})$). For homogeneous links ($F_{\mathrm{link}}$), the exact Bell fidelity of pair $k$ is
 \begin{equation}
   F_{\mathrm{pair}}^{(k)} = \frac{1}{4}\left(1 + \lambda^{w_X} + \lambda^{w_Z} + \lambda^{w_{XZ}}\right),
   \label{eq:exact-fid}
 \end{equation}
 where $w_X = \wt(\tilde{S}_X^{(k)})$, $w_Z = \wt(\tilde{S}_Z^{(k)})$, and $w_{XZ} = \wt(\tilde{S}_X^{(k)} \tilde{S}_Z^{(k)})$.
 
-Crucially, while rescaling $(\alpha, \beta) \mapsto (c\alpha, c^{-1}\beta)$ ($c \in \F_{2^m}^*$) leaves~\eqref{eq:trace-orthog} invariant, multiplication by $c$ permutes $\F_2$-weights inside each QPU block. Optimizing over orientations and global rescalings reduces Hexacode $\AME(6, 4)$ lifted weights from $(6, 6, 10)$ ($F(0.95) = 0.7059$) down to $(4, 4, 6)$ ($F(0.95) = 0.7947$, a $+8.9\%$ fidelity gain) on $10/15$ matchings and $(4,6,8)/(6,6,10)$ on the remaining $5/15$. On the $10/15$ optimal matchings, Hexacode $\AME(6,4)$ has weight sum $4+4+6 = 14$, matching $\GHZ(6, 4)$'s $(2, 6, 6)$ ($F(0.99) = 0.9545$ vs.\ $0.9547$) while delivering $+50\%$ simultaneous pairs. (As a bonus for Zero-Noise Extrapolation, switching witnesses on the same pre-distributed state provides a zero-extra-ebit noise-amplification knob.)
+While global rescaling $(\alpha, \beta) \mapsto (c\alpha, c^{-1}\beta)$ ($c \in \F_{2^m}^*$) leaves~\eqref{eq:trace-orthog} invariant, multiplication by $c$ changes $\F_2$-weights inside each QPU block. Optimizing over orientations and global rescalings reduces Hexacode $\AME(6, 4)$ lifted weights from $(6, 6, 10)$ ($F(0.95) = 0.7059$) down to $(4, 4, 6)$ ($F(0.95) = 0.7947$, $+8.9\%$) on $10/15$ matchings and $(4,6,8)/(6,6,10)$ on the remaining $5/15$. On the $10/15$ optimal matchings, Hexacode $\AME(6,4)$ has weight sum $14$, virtually tying $\GHZ(6, 4)$'s $(2, 6, 6)$ ($F(0.99) = 0.9545$ vs.\ $0.9547$) while delivering $+50\%$ simultaneous pairs. (Switching witnesses on the same state also provides a zero-extra-ebit noise-amplification knob for Zero-Noise Extrapolation.)
 
 \subsection{Free Non-Peak Error Heralding via Unused-Pair Recycling}
 
@@ -241,32 +306,30 @@ When a DQC layer requests fewer than $n/2$ pairs ($r < n/2$), measuring the surv
 \begin{theorem}[Closed-Form Pauli-Channel Fourier Heralding]
 \label{thm:heralding}
 Let $\tilde{S}_X, \tilde{S}_Z \in \mathcal{S}$ be the lifted Bell stabilizers of an active pair and $D_1, \dots, D_d \in \mathcal{S}$ be $d$ independent pure-measurement detection checks. Under independent per-qubit depolarizing noise with parameter $\lambda$, conditioning on trivial syndrome ($D_1 = \dots = D_d = +1$) yields exact acceptance probability and post-selected Bell fidelity
-\begin{equation}
-  p_{\mathrm{accept}} = \frac{1}{2^d} \sum_{D \in \langle D_1, \dots, D_d \rangle} \lambda^{\wt(D)},
-  \qquad
-  F_{\mathrm{postsel}} = \frac{\frac{1}{4}\sum_{P \in \langle \tilde{S}_X, \tilde{S}_Z, D_1, \dots, D_d \rangle} \lambda^{\wt(P)}}{\sum_{D \in \langle D_1, \dots, D_d \rangle} \lambda^{\wt(D)}}.
-  \label{eq:herald-fourier}
-\end{equation}
+\begin{align}
+  p_{\mathrm{accept}} &= \frac{1}{2^d} \sum_{D \in \langle D_1, \dots, D_d \rangle} \lambda^{\wt(D)}, \label{eq:herald-acc}\\
+  F_{\mathrm{postsel}} &= \frac{\frac{1}{4}\sum_{P \in \langle \tilde{S}_X, \tilde{S}_Z, D_1, \dots, D_d \rangle} \lambda^{\wt(P)}}{\sum_{D \in \langle D_1, \dots, D_d \rangle} \lambda^{\wt(D)}}. \label{eq:herald-fid}
+\end{align}
 \end{theorem}
 
 \begin{proof}
-For any Pauli error $E$ drawn from an independent Pauli channel, the indicator that $E$ commutes with all $D_i$ is $\Pi_{\mathrm{acc}}(E) = 2^{-d}\sum_{D \in \langle D_1,\dots,D_d\rangle} (-1)^{\langle E, D \rangle_{\mathrm{symp}}}$, and the indicator that $E$ additionally commutes with $\tilde{S}_X, \tilde{S}_Z$ is $\Pi_{\mathrm{acc}\wedge\mathrm{ok}}(E) = (4\cdot 2^d)^{-1} \sum_{P \in \langle \tilde{S}_X, \tilde{S}_Z, D_1, \dots, D_d \rangle} (-1)^{\langle E, P \rangle_{\mathrm{symp}}}$. Taking expectations using $\mathbb{E}[(-1)^{\langle E, P \rangle_{\mathrm{symp}}}] = \lambda^{\wt(P)}$ and applying Bayes' rule $F_{\mathrm{postsel}} = \mathbb{E}[\Pi_{\mathrm{acc}\wedge\mathrm{ok}}]/\mathbb{E}[\Pi_{\mathrm{acc}}]$ yields~\eqref{eq:herald-fourier}.
+For any Pauli error $E$ from an independent Pauli channel, the indicator that $E$ commutes with all $D_i$ is $\Pi_{\mathrm{acc}}(E) = 2^{-d}\sum_{D \in \langle D_1,\dots,D_d\rangle} (-1)^{\langle E, D \rangle_{\mathrm{symp}}}$, and the indicator that $E$ also commutes with $\tilde{S}_X, \tilde{S}_Z$ is $\Pi_{\mathrm{acc}\wedge\mathrm{ok}}(E) = (4\cdot 2^d)^{-1} \sum_{P \in \langle \tilde{S}_X, \tilde{S}_Z, D_1, \dots, D_d \rangle} (-1)^{\langle E, P \rangle_{\mathrm{symp}}}$. Taking expectations via $\mathbb{E}[(-1)^{\langle E, P \rangle_{\mathrm{symp}}}] = \lambda^{\wt(P)}$ and applying Bayes' rule $F_{\mathrm{postsel}} = \mathbb{E}[\Pi_{\mathrm{acc}\wedge\mathrm{ok}}]/\mathbb{E}[\Pi_{\mathrm{acc}}]$ yields~\eqref{eq:herald-acc}--\eqref{eq:herald-fid}.
 \end{proof}
 
-As shown in Fig.~\ref{fig:scaling}(a), unused-pair heralding lifts Hexacode $\AME(6, 4)$ strictly above $\GHZ(6, 4)$ ($0.9547$ at $F_{\mathrm{link}} = 0.99$, which has zero cross-copy correlation across its two independent GHZ copies): at $r = 2$ ($d = 1$), $F_{\mathrm{postsel}} = 0.9601$ ($97.4\%$ accept); at $r = 1$ ($d = 2$), $F_{\mathrm{postsel}} = 0.9662$ ($95.5\%$ accept; $+4.83\%$ at $F_{\mathrm{link}} = 0.95$). On $\AME(8, 8)$, heralding lifts fidelity from $0.9301$ to $0.9431$ ($r = 3$, surpassing $\GHZ(8, 8)$ at $0.9425$) and $0.9548$ ($r = 1$; $+7.8\%$ at $F_{\mathrm{link}} = 0.95$). Under strongly heterogeneous links (one degraded link $F_0 = 0.90$, others $0.99$), global AME entanglement spreads link-$0$ noise to all pairs ($0.869$--$0.898$), whereas sparser 2-uniform $\mathrm{Ring}\ C_6^{\otimes 2}$ isolates non-adjacent pairs ($0.967$).
+As shown in Fig.~\ref{fig:scaling}(a), unused-pair heralding lifts Hexacode $\AME(6, 4)$ strictly above $\GHZ(6, 4)$ ($0.9547$ at $F_{\mathrm{link}} = 0.99$, whose two independent copies share zero cross-copy correlation): at $r = 2$ ($d = 1$), $F_{\mathrm{postsel}} = 0.9601$ ($97.4\%$ accept, only $2.6\%$ retry rate); at $r = 1$ ($d = 2$), $F_{\mathrm{postsel}} = 0.9662$ ($95.5\%$ accept; $+4.83\%$ at $F_{\mathrm{link}} = 0.95$). On $\AME(8, 8)$, heralding lifts fidelity from $0.9301$ to $0.9431$ ($r = 3$, passing $\GHZ(8, 8)$ at $0.9425$) and $0.9548$ ($r = 1$; $+7.8\%$ at $F_{\mathrm{link}} = 0.95$). Under strongly heterogeneous links ($F_0 = 0.90$, others $0.99$), global AME entanglement spreads link-$0$ noise to all pairs ($0.869$--$0.898$), whereas sparser 2-uniform $\mathrm{Ring}\ C_6^{\otimes 2}$ isolates non-adjacent pairs ($0.967$).
 
-\begin{figure}[t]
+\begin{figure*}[tp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_fidelity_and_scaling.pdf}
   \caption{(a) Exact Bell fidelity vs.\ elementary link fidelity on a 6-QPU star ($m=2$) comparing Hexacode $\AME(6,4)$ at peak ($r=3$) and heralded non-peak ($r=1,2$) regimes against $\GHZ(6,4)$ and reactive 2-hop swapping. (b) Simultaneous Bell-pair scaling $r$ vs.\ communication qubits $m$: pure-CSS $\AME(n, 2^m)$ achieves $t_{\max} = 2m - 1$ (verified to 56-qubit $\AME(14,16)$) vs.\ the $\GHZ$ ceiling $r = m$.}
   \label{fig:scaling}
-\end{figure}
+\end{figure*}
 
 \subsection{Constant-Copy 2-Setting Untrusted-Hub Verification}
 
 \begin{proposition}[Untrusted-Hub CSS Verification]
 \label{prop:verification}
-Because $\ket{\Psi_C}$ is a pure CSS stabilizer state, an adversarial star hub can be audited using only two non-interactive local measurement settings: measuring all $N$ qubits in $X$ (prob.\ $1/2$, checking all $N/2$ $X$-stabilizers) or in $Z$ (prob.\ $1/2$, checking all $N/2$ $Z$-stabilizers). Every orthogonal stabilizer deviation is detected with probability $\ge 1/2$ (spectral gap $\nu = 1/2$, constant in $n$ and $m$~\cite{pallister2018optimal}), certifying fidelity $\ge 1 - \varepsilon$ with confidence $1 - \delta$ using $K = \lceil \ln(1/\delta) / (-\ln(1 - \varepsilon/2)) \rceil$ test copies ($K = 182$ for $\varepsilon = 0.05, \delta = 0.01$).
+Because $\ket{\Psi_C}$ is a pure CSS stabilizer state, an adversarial star hub can be audited using only two non-interactive local settings: measuring all $N$ qubits in $X$ (prob.\ $1/2$, checking all $N/2$ $X$-stabilizers) or in $Z$ (prob.\ $1/2$, checking all $N/2$ $Z$-stabilizers). Every orthogonal stabilizer deviation is caught with probability $\ge 1/2$ (spectral gap $\nu = 1/2$, constant in $n$ and $m$~\cite{pallister2018optimal}), certifying fidelity $\ge 1 - \varepsilon$ with confidence $1 - \delta$ in $K = \lceil \ln(1/\delta) / (-\ln(1 - \varepsilon/2)) \rceil$ test copies ($K = 182$ for $\varepsilon = 0.05, \delta = 0.01$).
 \end{proposition}
 
 % ==============================================================================
@@ -275,16 +338,16 @@ Because $\ket{\Psi_C}$ is a pure CSS stabilizer state, an adversarial star hub c
 
 \subsection{Topology-Dependent Distributed Preparation Bounds}
 
-By LOCC entanglement monotonicity across cuts of the physical interconnect $G_{\mathrm{net}}$, preparing $\AME(n, 2^m)$ exhibits a sharp topology separation (Table~\ref{tab:topology}). On a \textbf{star/optical-switch interconnect}, where the central switch prepares $\ket{\Psi_C}$ locally and teleports $m$ qubits per QPU, $\AME(n, 2^m)$ requires $(n-1)m$ elementary ebits---\emph{identical} to $\GHZ(n, 2^m)$. On a \textbf{line or ring}, balanced cuts carry $\lfloor n/2 \rfloor m$ ebits, imposing an $\Omega(n^2 m)$ preparation lower bound vs.\ $(n-1)m$ for GHZ; in those sparse topologies, 2-uniform $\mathrm{Ring}\ C_6^{\otimes 2}$ ($12$ ring ebits, $14/15$ matchings) offers a Pareto-optimal relaxation.
+By LOCC entanglement monotonicity across cuts of $G_{\mathrm{net}}$, preparing $\AME(n, 2^m)$ exhibits a sharp topology separation (Table~\ref{tab:topology}). On a \textbf{star/optical-switch interconnect}, $\AME(n, 2^m)$ requires $(n-1)m$ ebits in the QPU-as-hub model (or $nm$ ebits with a dedicated switch)---identical to $\GHZ(n, 2^m)$. On a \textbf{line or ring}, balanced cuts carry $\lfloor n/2 \rfloor m$ ebits, imposing an $\Omega(n^2 m)$ preparation lower bound vs.\ $(n-1)m$ for GHZ; in those sparse topologies, 2-uniform $\mathrm{Ring}\ C_6^{\otimes 2}$ ($12$ ring ebits, $14/15$ matchings) provides a Pareto-optimal relaxation.
 
 \begin{table}[t]
 \centering
-\caption{Exact cut-entanglement lower bounds (ebits) to prepare $\AME(n, 2^m)$ vs.\ $\GHZ(n, 2^m)$ across Star, Line, and Ring interconnects.}
+\caption{Cut-entanglement lower bounds (ebits) to prepare $\AME(n, 2^m)$ vs.\ $\GHZ(n, 2^m)$ on QPU-as-hub Star (add $m$ for dedicated switch), Line, and Ring interconnects.}
 \label{tab:topology}
-\small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{crrrrrr}
 \toprule
-$(n, m)$ & Star AME & Star GHZ & Line AME (LB) & Line GHZ & Ring AME (LB) & Ring GHZ \\
+$(n, m)$ & Star AME & Star GHZ & Line AME & Line GHZ & Ring AME & Ring GHZ \\
 \midrule
 $(4, 2)$ & 6 & 6 & 8 & 6 & 8 & 6 \\
 $(6, 2)$ & 10 & 10 & 18 & 10 & 18 & 10 \\
@@ -292,55 +355,55 @@ $(8, 3)$ & 21 & 21 & 48 & 21 & 48 & 21 \\
 $(12, 4)$ & 44 & 44 & 144 & 44 & 144 & 44 \\
 $(16, 4)$ & 60 & 60 & 256 & 60 & 256 & 60 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Real-Circuit Benchmark via HDH (126 OpenQASM Circuits)}
 
 We evaluated $126$ real OpenQASM 2.0 circuits spanning six families---MQT Bench ($44$), Quipper ($2$: \texttt{TriangleFinding}, \texttt{BWT}), QGen ($20$), Bloated ($20$), RandomFromGraphQiskit ($20$), and RandomQiskit ($20$)---partitioned across $6$ QPUs using \texttt{HDH}~\cite{grageragarces2025hdh} (\texttt{metis\_telegate}), plus a $31$-circuit matched sensitivity check against \texttt{HDH}'s greedy partitioner (\texttt{compute\_cut}).
 
-\begin{table}[t]
+\begin{table*}[tp]
 \centering
 \caption{Per-family summary across $126$ real OpenQASM 2.0 circuits partitioned onto $6$ QPUs ($m=2$, $F_{\mathrm{link}}=0.99$, $\GHZ(6,4)$ baseline $F = 0.9547$).}
 \label{tab:hdh-sweep}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrrrrr}
 \toprule
-Family & $N$ & Mean Save\% & Max Save\% & Mean UniqM & AME Unc.\ $F$ & Herald $F$ & Beats GHZ \\
+Family & $N$ & Mean Save\% & Max Save\% & Mean UniqM & AME Unc.\ $F$ & Herald $F$ & Accept\% & Beats GHZ \\
 \midrule
-\texttt{mqt} & 44 & 5.05\% & 15.8\% & 26.2 & 0.9487 & \textbf{0.9636} & \textbf{44 / 44} \\
-\texttt{quipper} & 2 & 0.00\% & 0.0\% & 12.5 & 0.9515 & \textbf{0.9675} & \textbf{2 / 2} \\
-\texttt{qgen} & 20 & 0.00\% & 0.0\% & 5.2 & 0.9519 & \textbf{0.9687} & \textbf{20 / 20} \\
-\texttt{bloated} & 20 & 0.38\% & 1.5\% & 22.6 & 0.9488 & \textbf{0.9676} & \textbf{20 / 20} \\
-\texttt{randomfromgraph} & 20 & 2.33\% & 5.4\% & 40.0 & 0.9493 & \textbf{0.9638} & \textbf{20 / 20} \\
-\texttt{randomqiskit} & 20 & 6.19\% & 16.0\% & 21.1 & 0.9492 & \textbf{0.9615} & \textbf{20 / 20} \\
+\texttt{mqt} & 44 & 5.05\% & 15.8\% & 26.2 & 0.9487 & \textbf{0.9636} & 96.2\% & \textbf{44 / 44} \\
+\texttt{quipper} & 2 & 0.00\% & 0.0\% & 12.5 & 0.9515 & \textbf{0.9675} & 95.3\% & \textbf{2 / 2} \\
+\texttt{qgen} & 20 & 0.00\% & 0.0\% & 5.2 & 0.9519 & \textbf{0.9687} & 95.0\% & \textbf{20 / 20} \\
+\texttt{bloated} & 20 & 0.38\% & 1.5\% & 22.6 & 0.9488 & \textbf{0.9676} & 95.2\% & \textbf{20 / 20} \\
+\texttt{randomfromgraph} & 20 & 2.33\% & 5.4\% & 40.0 & 0.9493 & \textbf{0.9638} & 96.2\% & \textbf{20 / 20} \\
+\texttt{randomqiskit} & 20 & 6.19\% & 16.0\% & 21.1 & 0.9492 & \textbf{0.9615} & 96.7\% & \textbf{20 / 20} \\
 \midrule
-\textbf{Total / Overall} & \textbf{126} & --- & \textbf{16.0\%} & --- & --- & --- & \textbf{126 / 126 (100\%)} \\
+\textbf{Total / Overall} & \textbf{126} & --- & \textbf{16.0\%} & --- & --- & --- & 95.0--96.7\% & \textbf{126 / 126 (100\%)} \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
-Table~\ref{tab:hdh-sweep} and Fig.~\ref{fig:hdh} expose a clean two-regime picture. Dense parallel workloads (\texttt{mqt/qft}, \texttt{portfolioqaoa}, \texttt{groundstate}, \texttt{graphstate}, \texttt{randomqiskit}) frequently saturate $r = 3 > m$ with $21$--$40$ distinct matchings, saving up to $15.8\%$--$19.0\%$ star buffers. Conversely, serial-bottleneck algorithms (\texttt{quipper/BWT}, \texttt{qgen}, \texttt{grover}, \texttt{vqe}) never exceed $r = 2$ ($0\%$ buffer savings), yet non-peak heralding lifts their Bell fidelity to $0.9675$--$0.9687$ ($95.0\%$--$96.7\%$ acceptance), strictly surpassing $\GHZ(6, 4)$ ($0.9547$) on \textbf{all $126/126$ circuits}. Partitioner sensitivity across $31$ matched circuits confirms identical dominance under both \texttt{metis\_telegate} ($31/31$, mean heralded $F=0.9659$) and \texttt{compute\_cut} ($31/31$, mean heralded $F=0.9665$).
+Table~\ref{tab:hdh-sweep} and Fig.~\ref{fig:hdh} expose a clear two-regime behavior. Dense parallel workloads (\texttt{mqt/qft}, \texttt{portfolioqaoa}, \texttt{groundstate}, \texttt{graphstate}, \texttt{randomqiskit}) frequently saturate $r = 3 > m$ with $21$--$40$ distinct matchings, saving up to $15.8\%$--$16.0\%$ star buffers ($5.05\%$ mean across $44$ MQT algorithms, exceeding the $\sim 3.8\%$ heralded retry rate on non-peak layers). Conversely, serial-bottleneck algorithms (\texttt{quipper/BWT}, \texttt{qgen}, \texttt{grover}, \texttt{vqe}) never exceed $r = 2$ ($0\%$ buffer savings), yet non-peak heralding lifts their Bell fidelity to $0.9675$--$0.9687$ ($95.0\%$--$96.7\%$ acceptance), strictly surpassing $\GHZ(6, 4)$ ($0.9547$) on \textbf{all $126/126$ circuits}. Partitioner sensitivity across $31$ matched circuits confirms identical dominance under both \texttt{metis\_telegate} ($31/31$, mean heralded $F=0.9659$) and \texttt{compute\_cut} ($31/31$, mean heralded $F=0.9665$).
 
-\begin{figure}[t]
+\begin{figure*}[tp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_real_circuits_hdh.pdf}
   \caption{Real-circuit \texttt{HDH} evaluation across $126$ OpenQASM 2.0 circuits ($6$ families, $6$ QPUs). (a) Peak-layer star buffer savings vs.\ $\GHZ(6,4)$. (b) Mean Bell fidelity at $F_{\mathrm{link}}=0.99$: unused-pair heralding beats $\GHZ(6,4)$ on $126/126$ circuits.}
   \label{fig:hdh}
-\end{figure}
+\end{figure*}
 
 \subsection{Cross-Backend \texttt{qnetbench} Verification and Data-Qubit Stall Phase Diagram}
 
-To validate physical state preparation, teleported distribution, and classical Pauli-frame decoding under discrete-event network simulators, we implemented the 5-node star protocol (\texttt{hub} + 4 two-qubit leaves using $\AME(4, 4)$) as a portable benchmark application (\texttt{star\_switch\_routing}) in \texttt{qnetbench}~\cite{grageragarces2026qnetbench}. Across $32$ rounds (seed $0$), the \texttt{reference}, SeQUeNCe, and NetSquid backends produce exact 4-decimal-place agreement: utility $1.0000$ ($F_{\mathrm{link}}=1.00, 0.99$), $0.7188$ ($0.95$), and $0.5625$ ($0.90$), with \texttt{qnetbench characterize} signature $F_{1/2} = 0.878 \pm 0.028$ and $\mathrm{stale}_{1/2} = 0.296 \pm 0.073\,\mathrm{ms}$ (nearly $3\times$ more staleness-tolerant than 5-party GHZ \texttt{leader\_election} at $0.10\,\mathrm{ms}$).
+To validate physical state preparation, teleported distribution, and classical Pauli-frame decoding in discrete-event network simulators, we implemented the 5-node star protocol (\texttt{hub} + 4 two-qubit leaves using $\AME(4, 4)$) as a portable benchmark application (\texttt{star\_switch\_routing}) in \texttt{qnetbench}~\cite{grageragarces2026qnetbench}. Across $32$ rounds (seed $0$), the \texttt{reference}, SeQUeNCe, and NetSquid backends produce exact 4-decimal-place agreement: utility $1.0000$ ($F_{\mathrm{link}}=1.00, 0.99$), $0.7188$ ($0.95$), and $0.5625$ ($0.90$), with \texttt{qnetbench characterize} signature $F_{1/2} = 0.878 \pm 0.028$ and $\mathrm{stale}_{1/2} = 0.296 \pm 0.073\,\mathrm{ms}$ (nearly $3\times$ more staleness-tolerant than 5-party GHZ \texttt{leader\_election} at $0.10\,\mathrm{ms}$).
 
-Finally, Fig.~\ref{fig:phase} maps the 6-QPU star-switched phase diagram accounting for both communication-qubit memory decay during offline buffer preparation and \emph{active computational data-qubit decay} ($\exp(-n q_{\mathrm{data}} \tau_{\mathrm{online}} / T_{\mathrm{coh}})$) during online stalls ($p_{\mathrm{gen}}=0.05$, $F_{\mathrm{link}}=0.99$). While reactive 2-hop swapping stalls active data qubits for $49.5$ slots and $\GHZ(6,4)$ fallback stalls for $30.7$ slots, pre-distributed Hexacode $\AME(6,4)$ resolves all 3 pairs in $1.0$ classical slot. For modular trapped-ion/neutral-atom regimes ($q_{\mathrm{data}} \ge 4$ qubits/QPU, $T_{\mathrm{coh}} = 1000$--$5000$ slots), $\AME(6,4)$ achieves up to $+17.9\%$ ($q_{\mathrm{data}}=6$: $0.6993$ vs.\ $0.5208$) and $+25.7\%$ ($q_{\mathrm{data}}=8$: $0.6965$ vs.\ $0.4400$) higher effective round fidelity than reactive swapping.
+Finally, Fig.~\ref{fig:phase} maps the 6-QPU star-switched phase diagram accounting for both communication-qubit memory decay during offline buffer preparation and \emph{active computational data-qubit decay} ($\exp(-n q_{\mathrm{data}} \tau_{\mathrm{online}} / T_{\mathrm{coh}})$) during online stalls ($p_{\mathrm{gen}}=0.05$, $F_{\mathrm{link}}=0.99$). While reactive 2-hop swapping stalls active data qubits for $49.5$ slots and $\GHZ(6,4)$ fallback stalls for $30.7$ slots, pre-distributed Hexacode $\AME(6,4)$ resolves all $3$ pairs in $1.0$ classical slot. For modular trapped-ion/neutral-atom regimes ($q_{\mathrm{data}} \ge 4$ qubits/QPU, $T_{\mathrm{coh}} = 1000$--$5000$ slots), $\AME(6,4)$ achieves up to $+17.9\%$ ($q_{\mathrm{data}}=6$: $0.6993$ vs.\ $0.5208$) and $+25.7\%$ ($q_{\mathrm{data}}=8$: $0.6965$ vs.\ $0.4400$) higher effective round fidelity than reactive swapping.
 
-\begin{figure}[t]
+\begin{figure*}[tp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_phase_diagram.pdf}
   \caption{6-QPU star-switched data-qubit stall phase diagram ($p_{\mathrm{gen}}=0.05$, $F_{\mathrm{link}}=0.99$). (a) Effective round fidelity (3 extracted pairs $\times$ active data-qubit survival) at $q_{\mathrm{data}}=6$/QPU. (b) Fidelity advantage of $\AME(6,4)$ over reactive 2-hop swapping vs.\ active workload size $q_{\mathrm{data}}$.}
   \label{fig:phase}
-\end{figure}
+\end{figure*}
 
 % ==============================================================================
 \section{Discussion and Open Problems}
@@ -354,7 +417,7 @@ Two compelling theoretical problems remain open:
   \item \textbf{Deterministic algebraic decoding:} While our alternating bilinear solver reaches $100\%$ empirical success for $n \le 12$ and $80\%$ at the boundary $n = 14$, constructing a closed-form deterministic $O(n^3)$ solver exploiting the Cauchy factorization $(M_{UV})_{kj} = p_V(x_j)/(p_V'(y_k)(x_j+y_k))$ remains an attractive algebraic challenge.
 \end{enumerate}
 
-\bibliographystyle{unsrt}
+\bibliographystyle{plainnat}
 \bibliography{references}
 
 \end{document}
