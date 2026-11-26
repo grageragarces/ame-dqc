@@ -39,8 +39,9 @@ Most distributed quantum computing (DQC) protocols rely on **Bell pairs** or **G
 | Free non-peak error heralding (exact Fourier formula) | Done | `AME(6,4)` beats GHZ (`0.9601`/`0.9662` vs. `0.9547`); `AME(8,8)` gains $+2.5\%$ at $0.99$ and $+7.8\%$ at $0.95$ |
 | Universal hypergraph-cut routing & 2-setting hub verification | Done | `41/41` (100%) all 6-QPU GHZ/Bell partitions (vs. `26/41` GHZ); 2 settings, 182 copies constant in $n, m$ |
 | Exact noisy-link & discrete-event data-qubit phase diagram | Done | Ties GHZ Bell fidelity (`0.9545` vs. `0.9547`) with $+50\%$ pairs; $+18\text{–}33\%$ round fidelity |
-| Real-circuit `HDH` evaluation (6 families, 21 QASM circuits) | Done | `5%–25%` buffer savings on peak layers + heralded fidelity boost on non-peak layers across all 21 circuits |
+| Real-circuit `HDH` evaluation (6 families, 126 QASM circuits + sensitivity) | Done | `126/126` (100%) beat GHZ fidelity; up to `16%–19%` buffer savings; verified on `metis_telegate` & `compute_cut` (`31/31` each) |
 | Cross-backend network simulation (`qnetbench` branch) | Done | Exact 4-decimal match across `reference`, `SeQUeNCe`, and `NetSquid` (`F½util = 0.878`) |
+| Full LaTeX manuscript draft (`paper/main.tex` & `paper/main.pdf`) | Done | 11-page draft with formal proofs of Theorems 1–4, 3 publication PDF figures, and full BibTeX |
 | General non-CSS local Clifford partial measurements past $2m - 1$ | Open | Open theory question: can $\Theta(m^2)$ local Clifford parameters break $t = 2m$ on 64q $\text{AME}(16, 16)$? |
 
 ---
