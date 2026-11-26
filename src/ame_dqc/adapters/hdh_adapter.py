@@ -53,12 +53,22 @@ def extract_hdh_communication_layers(
     node_to_qpu: Dict[str, int] = {
         nid: qpu_idx for qpu_idx, part in enumerate(partitions) for nid in part
     }
+    # Also support wire-level bins (e.g., returned by `metis_telegate`), mapping via `hdh.wire_of`
+    wire_of = getattr(hdh, "wire_of", {})
     layers: Dict[int, List[Tuple[int, int]]] = defaultdict(list)
 
     for edge in hdh.hyperedges:
         if quantum_only and hdh.hyperedge_types.get(edge, "q") != "q":
             continue
-        touched = sorted({node_to_qpu[n] for n in edge if n in node_to_qpu})
+        touched = sorted(
+            {
+                node_to_qpu[n]
+                if n in node_to_qpu
+                else node_to_qpu[wire_of[n]]
+                for n in edge
+                if (n in node_to_qpu) or (n in wire_of and wire_of[n] in node_to_qpu)
+            }
+        )
         if len(touched) < 2:
             continue
         t_edge = max(hdh.time_map.get(n, 0) for n in edge)

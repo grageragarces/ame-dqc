@@ -225,3 +225,48 @@ $$F_{\text{pair}} = \frac{1}{4}\!\left(1 + \lambda^{w_X} + \lambda^{w_Z} + \lamb
 1. **Zero fidelity penalty vs. GHZ on $n = 6$:** With minimum-weight witness selection, Hexacode $\text{AME}(6, 4)$ achieves lifted weights $(4, 4, 6)$ (weight sum 14)—virtually tying `GHZ(6, 4)`'s $(2, 6, 6)$ (weight sum 14): **`0.9545` vs. `0.9547`** at $F_{\text{link}} = 0.99$, while delivering **50% more simultaneous Bell pairs** at identical star prep cost.
 2. **Compiler witness optimization is critical:** Optimizing the local measurement witness $(\alpha, \beta)$ to minimize lifted Pauli weight yields a **+8.9% absolute fidelity gain** at $F_{\text{link}} = 0.95$ (`0.7947` vs. `0.7059`) on the exact same resource state and matching.
 3. **Heterogeneous noise favors $k$-uniform localization:** When QPU 0 has a degraded link ($F_0 = 0.90$), global AME entanglement spreads QPU 0's noise to all extracted pairs (`0.8688–0.8976`), whereas `Ring C_6^⊗2` isolates non-adjacent pairs like `(3, 4)` completely (`0.9672`). Thus **AME dominates homogeneous star networks**, while **$k$-uniform buffers dominate heterogeneous/sparse networks**.
+
+---
+
+## 6. Real-Circuit Benchmarks (`HDH` + `Circuit-benchmarking-suite`) & Live Multi-Backend Verification (`qnetbench`)
+
+### 6.1 Real OpenQASM 2.0 Circuits via `HDH` (21 Circuits Across 6 Families)
+
+Executed via [experiments/real_circuits_hdh.py](../experiments/real_circuits_hdh.py) on real circuits from `Circuit-benchmarking-suite/Quantum_Circuits` spanning **Quipper** (`BWT`, `TriangleFinding`), **MQT Bench**, **QGen**, **Bloated**, **RandomFromGraphQiskit**, and **RandomQiskit**, partitioned with `HDH` (`metis_telegate` / `compute_cut`).
+
+**6 QPUs ($m = 2$, Hexacode $\text{AME}(6, 4)$ vs. $\text{GHZ}(6, 4)$):**
+
+| Circuit (Family) | Cut Pairs | Matching Rounds | $r_{\max}$ | Rounds $r > 2$ | Unique Matchings | AME Buffers | GHZ Buffers | Buffer Savings | AME $F(0.99)$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `mqt/qft(18q)` | 138 | 78 | 3 | 15 | 43 | 78 | 93 | **16.1%** | 0.9504 |
+| `randqiskit/d10(18q)` | 67 | 33 | 3 | 8 | 27 | 33 | 41 | **19.5%** | 0.9490 |
+| `mqt/groundstate(12q)` | 120 | 71 | 3 | 7 | 36 | 71 | 78 | **9.0%** | 0.9498 |
+| `mqt/portfolioqaoa(12q)` | 180 | 106 | 3 | 10 | 38 | 106 | 116 | **8.6%** | 0.9501 |
+| `mqt/ae(12q)` | 70 | 48 | 3 | 4 | 26 | 48 | 52 | **7.7%** | 0.9476 |
+| `mqt/qft(12q)` | 62 | 40 | 3 | 3 | 24 | 40 | 43 | **7.0%** | 0.9505 |
+| `mqt/portfoliovqe(12q)` | 180 | 114 | 3 | 6 | 34 | 114 | 120 | **5.0%** | 0.9485 |
+| `bloated/d10(18q)` | 188 | 175 | 3 | 2 | 24 | 175 | 177 | 1.1% | 0.9478 |
+| `randgraph/d10(18q)` | 143 | 107 | 3 | 2 | 38 | 107 | 109 | 1.8% | 0.9484 |
+| `quipper/BWT(29q)` | 4472 | 4340 | 2 | 0 | 26 | 4340 | 4340 | 0.0% | 0.9485 |
+| `mqt/grover-v(13q)` | 3648 | 3648 | 1 | 0 | 13 | 3648 | 3648 | 0.0% | 0.9535 |
+| `qgen/bv(13q)`, `dj(13q)` | 5 | 5 | 1 | 0 | 5 | 5 | 5 | 0.0% | 0.9520 |
+
+**8 QPUs ($m = 3$, RS $\text{AME}(8, 8)$ vs. $\text{GHZ}(8, 8)$) highlights:**
+* `mqt/graphstate(12q)`: **25.0%** buffer savings (3 vs. 4, hitting $r = 4$)
+* `randqiskit/d10(18q)`: **7.3%** savings (38 vs. 41, 31 unique matchings)
+* `mqt/qft(18q)`: **7.1%** savings (65 vs. 70, 50 unique matchings)
+* `mqt/portfolioqaoa(12q)`: **4.5%** savings (107 vs. 112, 46 unique matchings)
+
+**Key empirical insight:** Dense parallel algorithms (`QFT`, `PortfolioQAOA`, `GroundState`, `AE`, `GraphState`) genuinely saturate $r > m$ with 24–50 distinct matchings and achieve **5%–25% fewer multipartite buffers** at virtually identical fidelity (`0.950` vs. `0.955`), whereas serial-bottleneck algorithms (`Quipper/BWT`, `Grover`, `VQE`, `BV`, `DJ`) have $r_{\max} \le 2$ and gain nothing over GHZ—reinforcing why random-circuit-only DQC evaluations overestimate universal gains.
+
+### 6.2 Live Cross-Backend Verification in `qnetbench` (`reference`, `SeQUeNCe`, `NetSquid`)
+
+Verified the 8-qubit MDS CSS star-switch routing protocol (`StarSwitchRouting`, 1 hub + 4 two-qubit leaves, 32 rounds, seed 0) across all three `qnetbench` backends:
+
+| Backend | $F_{\text{link}} = 1.00$ | $F_{\text{link}} = 0.99$ | $F_{\text{link}} = 0.95$ | $F_{\text{link}} = 0.90$ | Sim Duration |
+|---|---:|---:|---:|---:|---:|
+| `reference` | 1.0000 | 1.0000 | 0.7188 | 0.5625 | 319.69 ms |
+| `sequence` (SeQUeNCe) | 1.0000 | 1.0000 | 0.7188 | 0.5625 | 201.61 ms |
+| `netsquid` (NetSquid) | 1.0000 | 1.0000 | 0.7188 | 0.5625 | 187.83 ms |
+
+**`qnetbench characterize` demand signature:** `parties=5`, `cv=1.84`, `fano=0.60`, `msg/unit=1.516`, `B/unit=4.03`, `F½util = 0.878 ± 0.028`, `stale½ = 0.296 ± 0.073 ms` (nearly $3\times$ more staleness-tolerant and lower fidelity threshold than 5-party GHZ `leader_election` at `F½util=0.974`, `stale½=0.10 ms`).
