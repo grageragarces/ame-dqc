@@ -7,8 +7,13 @@ from ame_dqc import (
     ame52_c5,
     ame62_wheel,
     analyze_extracted_matching,
+    analyze_two_setting_verification,
+    adversarial_test_copies_needed,
+    build_heralded_plan,
     double_state,
+    evaluate_6qpu_universality,
     exact_fidelity_homogeneous,
+    exact_heralded_fidelity_homogeneous,
     generate_matchings,
     ghz_state,
     hexacode_ame64,
@@ -16,6 +21,7 @@ from ame_dqc import (
     reed_solomon_ame,
     ring_baseline,
     simulate_star_buffer_policies,
+    solve_matching_alternating,
     solve_matching_trace_orthogonality,
     topology_prep_lower_bounds,
     uniformity_k,
@@ -78,11 +84,50 @@ class TestTraceOrthogonalityRouter(unittest.TestCase):
 
     def test_ame12_16_48qubit_exceeds_ghz_ceiling(self):
         bundle = reed_solomon_ame(12, 4)
-        # Verify at least one perfect matching of size r=6 > m=4 on 48 qubits!
+        # Verify alternating bilinear decoder reliably solves 48-qubit AME(12, 16) (r=6 > m=4)!
         matching = ((0, 1), (2, 3), (4, 5), (6, 7), (8, 9), (10, 11))
-        sched = solve_matching_trace_orthogonality(bundle, matching, max_orientations=16, max_alpha_trials=4000, seed=7)
-        if sched is not None:
-            self.assertTrue(verify_matching_schedule(bundle, sched))
+        sched = solve_matching_alternating(bundle, matching, max_restarts=120, seed=0)
+        self.assertIsNotNone(sched)
+        assert sched is not None
+        self.assertTrue(verify_matching_schedule(bundle, sched))
+
+
+class TestHeraldingHypergraphAndVerification(unittest.TestCase):
+    def test_heralded_non_peak_error_detection_beats_ghz(self):
+        hex64 = hexacode_ame64()
+        # r=2 on AME(6,4): 1 unused pair -> 1 free detection check -> beats GHZ(6,4) fidelity (0.9547)!
+        plan_r2 = build_heralded_plan(hex64, ((0, 1), (2, 3)), target_f_link=0.95)
+        self.assertEqual(len(plan_r2.detection_checks), 1)
+        s_x, s_z = plan_r2.logical_pairs[0]
+        f_uncond, f_ps, p_acc = exact_heralded_fidelity_homogeneous(s_x, s_z, plan_r2.detection_checks, 0.99)
+        self.assertGreater(f_ps, f_uncond)
+        self.assertGreater(f_ps, 0.958)
+        self.assertGreater(p_acc, 0.95)
+
+        # r=1 on AME(6,4): 2 unused pairs -> 2 free detection checks -> even higher post-selected fidelity!
+        plan_r1 = build_heralded_plan(hex64, ((0, 1),), target_f_link=0.95)
+        self.assertEqual(len(plan_r1.detection_checks), 2)
+        s_x1, s_z1 = plan_r1.logical_pairs[0]
+        f_u1, f_ps1, _ = exact_heralded_fidelity_homogeneous(s_x1, s_z1, plan_r1.detection_checks, 0.99)
+        self.assertGreater(f_ps1, f_ps)
+        self.assertGreater(f_ps1, f_u1)
+
+    def test_hexacode_41_of_41_universal_hypergraph_routing(self):
+        hex_summary = evaluate_6qpu_universality(hexacode_ame64().state)
+        self.assertEqual(hex_summary["(6)"], (1, 1))
+        self.assertEqual(hex_summary["(4,2)"], (15, 15))
+        self.assertEqual(hex_summary["(3,3)"], (10, 10))
+        self.assertEqual(hex_summary["(2,2,2)"], (15, 15))
+
+        ghz_summary = evaluate_6qpu_universality(ghz_state(6, 2))
+        self.assertEqual(ghz_summary["(2,2,2)"], (0, 15))
+
+    def test_two_setting_untrusted_hub_verification(self):
+        rep = analyze_two_setting_verification(hexacode_ame64().state)
+        self.assertEqual(rep.n_measurement_settings, 2)
+        self.assertEqual(rep.min_detection_prob, 0.5)
+        self.assertEqual(rep.count_prob_half + rep.count_prob_one, (1 << 12) - 1)
+        self.assertEqual(adversarial_test_copies_needed(0.05, 0.01), 182)
 
 
 class TestNoiseAndBounds(unittest.TestCase):

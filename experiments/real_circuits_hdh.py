@@ -106,9 +106,9 @@ def run_benchmark(n_qpus: int) -> None:
     print("=" * 116)
     print(
         f"{'Circuit':24s} | {'Cuts':>5s} {'Lyrs':>4s} {'Rnds':>4s} | {'r_max':>5s} {'r>m':>5s} {'UniqM':>5s} | "
-        f"{'AME Buf':>7s} {'GHZ Buf':>7s} {'Save%':>6s} | {'AME F99':>7s} {'GHZ F99':>7s}"
+        f"{'AME Buf':>7s} {'GHZ Buf':>7s} {'Save%':>6s} | {'AME F99':>7s} {'HeraldF':>7s} {'GHZ F99':>7s}"
     )
-    print("-" * 116)
+    print("-" * 124)
 
     for label, path in circuits:
         # Skip 7q circuit on 8 QPUs
@@ -144,7 +144,7 @@ def run_benchmark(n_qpus: int) -> None:
             f"{label:24s} | {rep.total_cut_pairs:5d} {rep.n_communication_layers:4d} {rep.n_matching_rounds:4d} | "
             f"{r_max:5d} {r_gt_m:5d} {uniq_m:5d} | "
             f"{rep.ame_buffers_needed:7d} {rep.ghz_buffers_needed:7d} {save_pct:5.1f}% | "
-            f"{rep.ame_avg_fidelity_99:7.4f} {rep.ghz_avg_fidelity_99:7.4f}"
+            f"{rep.ame_avg_fidelity_99:7.4f} {rep.ame_heralded_fidelity_99:7.4f} {rep.ghz_avg_fidelity_99:7.4f}"
         )
 
 

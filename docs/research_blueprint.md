@@ -270,3 +270,31 @@ Verified the 8-qubit MDS CSS star-switch routing protocol (`StarSwitchRouting`, 
 | `netsquid` (NetSquid) | 1.0000 | 1.0000 | 0.7188 | 0.5625 | 187.83 ms |
 
 **`qnetbench characterize` demand signature:** `parties=5`, `cv=1.84`, `fano=0.60`, `msg/unit=1.516`, `B/unit=4.03`, `F½util = 0.878 ± 0.028`, `stale½ = 0.296 ± 0.073 ms` (nearly $3\times$ more staleness-tolerant and lower fidelity threshold than 5-party GHZ `leader_election` at `F½util=0.974`, `stale½=0.10 ms`).
+
+---
+
+## 7. Major Extensions Integrated into `ame-dqc`
+
+### 7.1 Polynomial-Time Alternating Bilinear Decoder & Exact $t_{\max} = 2m - 1$ Threshold
+Implemented `solve_matching_alternating` in `src/ame_dqc/router.py` (benchmarked in `experiments/theory_decoder_and_noncss.py`), confirming the exact bit-counting threshold $t^2 \le (2t - 1)m \iff t \le 2m - 1$:
+
+| State | Qubits ($N$) | Simultaneous Pairs ($t$) vs. GHZ ($m$) | Bit Surplus | Solved | Runtime | Full-Stabilizer Verified |
+|---|---:|---|---:|---:|---:|---|
+| $\text{AME}(6, 4)$ [Hexacode] | 12 | $3$ vs. $2$ ($1.50\times$) | +1 | **15/15 (100%)** | 0.00s | Yes |
+| $\text{AME}(8, 8)$ [RS $\mathbb{F}_8$] | 24 | $4$ vs. $3$ ($1.33\times$) | +5 | **25/25 (100%)** | 0.09s | Yes |
+| $\text{AME}(10, 16)$ [RS $\mathbb{F}_{16}$] | 40 | $5$ vs. $4$ ($1.25\times$) | +11 | **20/20 (100%)** | 0.03s | Yes |
+| $\text{AME}(12, 16)$ [RS $\mathbb{F}_{16}$] | 48 | $6$ vs. $4$ ($1.50\times$) | +8 | **20/20 (100%)** | 0.38s | Yes |
+| $\text{AME}(14, 16)$ [RS $\mathbb{F}_{16}$] | 56 | **$7$ vs. $4$ ($1.75\times$)** | +3 | **8/10 (80%)** | 51.1s | **Yes (56q)** |
+| $\text{AME}(16, 16)$ [RS $\mathbb{F}_{16}$] | 64 | $8$ vs. $4$ ($2.00\times$) | −4 | 0/5 (0%) | — | Sharp phase transition |
+
+### 7.2 Exact Closed-Form Non-Peak Error Heralding (`src/ame_dqc/heralding.py`)
+On non-peak layers ($r < n/2$), measuring the $n/2 - r$ unused pairs in $Z \otimes Z$ or $X \otimes X$ yields $d = n/2 - r$ free cross-pair stabilizer checks $(D_1, \dots, D_d)$ with exact closed-form post-selected fidelity:
+$$F_{\text{postsel}} = \frac{\frac{1}{4}\sum_{P \in \langle S_X, S_Z, D_1, \dots, D_d\rangle} \lambda^{\text{wt}(P)}}{\sum_{D \in \langle D_1, \dots, D_d\rangle} \lambda^{\text{wt}(D)}}.$$
+
+**Real-circuit impact (`experiments/real_circuits_hdh.py` across 21 circuits, 6 families):**
+* **6 QPUs (`AME(6, 4)` vs. `GHZ(6, 4)` at $F_{\text{link}} = 0.99$):** Hexacode `AME(6, 4)` strictly beats `GHZ(6, 4)` (`0.9547`) on **21 / 21 (100%)** of real circuits—reaching `0.9682` on `quipper/BWT(29q)`, `0.9710` on `mqt/vqe(12q)`, `0.9685` on `mqt/grover-v(13q)`, while simultaneously saving **10%–19%** buffers on dense circuits (`mqt/qft`, `mqt/groundstate`, `mqt/graphstate`, `randqiskit`).
+* **8 QPUs (`AME(8, 8)` vs. `GHZ(8, 8)` at $F_{\text{link}} = 0.99$):** Beats or ties `GHZ(8, 8)` (`0.9425`) on **18 / 20** real circuits (up to `0.9664` on `vqe(12q)` and `0.9643` on `quipper/BWT(29q)` and `grover-v(13q)`), while saving up to **7.5%** buffers on peak-heavy circuits.
+
+### 7.3 Universal Hypergraph-Cut Routing & 2-Setting Untrusted-Hub Verification
+* **`src/ame_dqc/hypergraph_router.py`:** Hexacode `AME(6, 4)` extracts **41 / 41 (100%)** of all full-network multipartite GHZ + Bell partitions of 6 QPUs (`(6)`, `(4,2)`, `(3,3)`, `(2,2,2)`), vs. **26 / 41 (63.4%)** for `GHZ(6, 4)` and factorized `AME(6, 2)^⊗2`.
+* **`src/ame_dqc/verification.py`:** Every MDS CSS $\text{AME}(n, 2^m)$ state is verifiable against an adversarial hub using **only 2 local measurement settings (`all-X` and `all-Z`)**, catching every orthogonal deviation with probability $\ge 1/2$ (`182` test copies for $\epsilon = 0.05$, 99% confidence—constant in $n$ and $m$).

@@ -16,6 +16,11 @@ from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from ame_dqc.codes import MDSCodeBundle, hexacode_ame64, reed_solomon_ame
+from ame_dqc.heralding import (
+    HeraldedExtractionPlan,
+    build_heralded_plan,
+    exact_heralded_fidelity_homogeneous,
+)
 from ame_dqc.noise import exact_fidelity_homogeneous
 from ame_dqc.router import Matching, RoutingSchedule, optimize_matching_witness
 
@@ -35,6 +40,8 @@ class HDHBufferReport:
     reactive_ebits: int
     ame_solved_rounds: int
     ame_avg_fidelity_99: float
+    ame_heralded_fidelity_99: float
+    ame_heralded_accept_99: float
     ghz_avg_fidelity_99: float
 
 
@@ -150,9 +157,12 @@ def evaluate_hdh_partition_with_ame(
     ghz_buffers = 0
     solved_rounds = 0
     ame_fids: List[float] = []
+    ame_heralded_fids: List[float] = []
+    ame_heralded_acc: List[float] = []
 
-    # Cache optimized schedules per perfect matching
+    # Cache optimized schedules per perfect matching and heralded plans per non-peak matching
     cache: Dict[Matching, Optional[RoutingSchedule]] = {}
+    herald_cache: Dict[Matching, HeraldedExtractionPlan] = {}
 
     for matching in all_rounds:
         r = len(matching)
@@ -172,11 +182,28 @@ def evaluate_hdh_partition_with_ame(
         sched = cache[padded]
         if sched is not None:
             solved_rounds += 1
-            # Extract fidelity only for the actually requested pairs in `matching`
             req_set = set(matching)
-            for pair, ws in zip(sched.matching, sched.lifted_weights):
-                if pair in req_set:
-                    ame_fids.append(exact_fidelity_homogeneous(ws, f_link))
+            if r < n_qpus // 2:
+                # Non-peak layer: recycle the (n/2 - r) unused pairs as free stabilizer error-detection checks!
+                if matching not in herald_cache:
+                    herald_cache[matching] = build_heralded_plan(
+                        bundle, matching, full_schedule=sched, target_f_link=f_link
+                    )
+                plan = herald_cache[matching]
+                for s_x, s_z in plan.logical_pairs:
+                    fu, fps, pacc = exact_heralded_fidelity_homogeneous(
+                        s_x, s_z, plan.detection_checks, f_link
+                    )
+                    ame_fids.append(fu)
+                    ame_heralded_fids.append(fps)
+                    ame_heralded_acc.append(pacc)
+            else:
+                for pair, ws in zip(sched.matching, sched.lifted_weights):
+                    if pair in req_set:
+                        f_val = exact_fidelity_homogeneous(ws, f_link)
+                        ame_fids.append(f_val)
+                        ame_heralded_fids.append(f_val)
+                        ame_heralded_acc.append(1.0)
 
     lam = 1.0 - 4.0 * (1.0 - f_link) / 3.0
     ghz_fid = 0.25 * (1.0 + lam**2 + 2.0 * (lam**n_qpus))
@@ -194,5 +221,7 @@ def evaluate_hdh_partition_with_ame(
         reactive_ebits=total_pairs,
         ame_solved_rounds=solved_rounds,
         ame_avg_fidelity_99=sum(ame_fids) / len(ame_fids) if ame_fids else 0.0,
+        ame_heralded_fidelity_99=sum(ame_heralded_fids) / len(ame_heralded_fids) if ame_heralded_fids else 0.0,
+        ame_heralded_accept_99=sum(ame_heralded_acc) / len(ame_heralded_acc) if ame_heralded_acc else 1.0,
         ghz_avg_fidelity_99=ghz_fid,
     )
