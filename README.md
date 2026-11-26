@@ -4,7 +4,42 @@ A self-contained, zero-dependency Python library and simulation suite investigat
 
 ---
 
-## Core Scientific Findings
+## Explanation: What We Found & Why It Matters *(Living Summary)*
+
+### The Question
+Most distributed quantum computing (DQC) protocols rely on **Bell pairs** or **GHZ states**. Can **Absolutely Maximally Entangled (AME) states**—multipartite states that are maximally entangled across *every* bipartition—genuinely beat Bell pairs and GHZ states on a real DQC routing problem, despite the well-known fact that single-qubit AME states do not exist beyond $n = 6$ qubits?
+
+### The Core Finding (In Plain Terms)
+1. **A QPU is a qudit:** In modular DQC, each QPU holds $m$ communication qubits—not just one. Grouping $m = O(\log n)$ communication qubits per QPU naturally realizes local dimension $d = 2^m$ on ordinary qubit hardware, allowing exact **stabilizer $\text{AME}(n, 2^m)$ states** to be built for any even number of QPUs using finite-field MDS codes (no physical qudit hardware needed).
+2. **Naive AME routing fails—partial-qubit routing wins:** If you measure *whole* helper QPUs to carve out point-to-point Bell pairs, AME states hit a hard no-go ceiling ($r \le \lfloor n/4 \rfloor$) and lose to simpler graph states. However, if every QPU keeps **1 communication qubit** and locally measures its remaining $m - 1$ qubits in a carefully chosen CSS Pauli basis, **irreducible finite-field $\text{AME}(n, 2^m)$ states** act as universal reconfigurable switches:
+   * On **6 QPUs × 2 comm qubits**, **Hexacode $\text{AME}(6, 4)$** extracts **100% (`15 / 15`)** of all full-network 3-pair matchings simultaneously—at the **exact same 10-ebit Star-network preparation cost** and **virtually identical noisy Bell fidelity (`0.9545` vs. `0.9547` at $F_{\text{link}} = 0.99$)** as `GHZ(6, 4)`, which is information-theoretically capped at 2 pairs (`0 / 15` for 3 pairs).
+   * On **8 QPUs × 3 comm qubits**, **Reed–Solomon $\text{AME}(8, 8)$** extracts **100% (`105 / 105`)** of all 4-pair matchings (vs. GHZ ceiling 3), and scales to 48-qubit $\text{AME}(12, 16)$ ($6$ simultaneous pairs vs. GHZ ceiling $4$), governed by an exact bit-counting ceiling $t \le 2m - 1$ under pure-$X$/$Z$ local measurements.
+
+### Why It Is Scientifically Interesting
+* **Same entanglement across every cut, totally different routing power:** Factorized qubit AME states ($\text{AME}(6, 2)^{\otimes 2}$) have the *exact same* maximal entanglement across every bipartition as Hexacode $\text{AME}(6, 4)$, yet achieve **`0 / 15`** on 3-pair single-QPU LOCC extraction where Hexacode achieves **`15 / 15`**. Routing power depends on the fine-grained algebraic structure over $\mathbb{F}_{2^m}$, not just bipartite entropy.
+* **Exact algebraic duality:** Extracting any simultaneous matching reduces to a single finite-field trace-orthogonality equation, $\operatorname{Tr}_{\mathbb{F}_{2^m}/\mathbb{F}_2}(\alpha_k (M_{UV})_{kj} \beta_j) = \delta_{kj}$, and rescaling $(\alpha, \beta) \mapsto (c\alpha, c^{-1}\beta)$ gives a free local compiler knob that cuts noise weights by up to +8.9% fidelity at $F_{\text{link}} = 0.95$ (and even doubles as a zero-extra-ebit noise-scaling knob for ZNE).
+
+### Why It Is Practically Useful (and Where It Isn't)
+* **Matches real modular DQC hardware:** Central optical-switch / star-hub interconnects linking trapped-ion or neutral-atom QPU modules are precisely the topology where $\text{AME}(n, 2^m)$ costs **zero extra preparation ebits** compared to GHZ ($(n - 1)m$ ebits).
+* **Eliminates data-qubit stall decoherence:** Pre-distributing an $\text{AME}(6, 4)$ buffer resolves any dynamic 3-pair communication layer in **1 classical slot** instead of stalling active computational data qubits for **30–120 link-generation slots** under reactive swapping or GHZ fallback—boosting effective end-to-end round fidelity from `0.52` to `0.70` (and `0.32` to `0.64` at $p_{\text{gen}} = 0.02$) in trapped-ion/neutral-atom memory regimes.
+* **Honest boundaries on real circuits & hardware:**
+  * *Workloads:* Across 21 real OpenQASM 2.0 circuits (Quipper, MQT Bench, QGen, Bloated, Random) partitioned with `HDH`, dense parallel circuits (`QFT`, `PortfolioQAOA`, `GroundState`, `AE`, `GraphState`) genuinely hit $r > m$ with 24–50 distinct matchings and save **5%–25% multipartite buffers**, whereas serial-bottleneck circuits (`Quipper/BWT`, `Grover`, `VQE`, `BV`, `DJ`) stay at $r_{\max} \le 2$ and gain `0%`.
+  * *Topologies & heterogeneous links:* On sparse rings/lines (without a central switch) or networks with a single severely degraded link, global AME entanglement pays an $\Omega(n^2 m)$ cut tax and spreads weak-link noise—making $k$-uniform relaxations like `Ring C_6^⊗2` (`14 / 15` matchings, localized noise) the better Pareto choice.
+
+### Living Progress Snapshot
+
+| Milestone | Status | Verified Result |
+|---|---|---|
+| Exact MDS CSS $\text{AME}(n, 2^m)$ & No-Go ($r \le \lfloor n/4 \rfloor$) | Done | Verified up to 48q ($\text{AME}(12, 16)$); $0/45$ whole-node vs. $15/15$ partial-CSS on $n = 6$ |
+| Trace-Orthogonality decoder & witness-weight optimizer | Done | `15/15` on $\text{AME}(6, 4)$, `105/105` on $\text{AME}(8, 8)$, exact ceiling $t \le 2m - 1$ |
+| Exact noisy-link & discrete-event data-qubit phase diagram | Done | Ties GHZ Bell fidelity (`0.9545` vs. `0.9547`) with $+50\%$ pairs; $+18\text{–}33\%$ round fidelity |
+| Real-circuit `HDH` evaluation (6 families, 21 QASM circuits) | Done | `5%–25%` buffer savings on dense parallel circuits; `0%` on serial workloads |
+| Cross-backend network simulation (`qnetbench` branch) | Done | Exact 4-decimal match across `reference`, `SeQUeNCe`, and `NetSquid` (`F½util = 0.878`) |
+| General non-CSS local Clifford measurements past $t = 2m - 1$ | Next | Open question: can $\Theta(m^2)$ local Clifford parameters unlock quadratic $r$ scaling? |
+
+---
+
+## Detailed Technical Results
 
 1. **Multi-qubit QPUs dissolve the $n \le 6$ qubit AME barrier (Theorem 1):**
    Grouping $m = \lceil \log_2(n - 1) \rceil$ communication qubits per QPU realizes local dimension $d = 2^m$ on standard qubit hardware. Binary CSS lifts of MDS codes over $\mathbb{F}_{2^m}$ (Hexacode for $n = 6, m = 2$; Reed–Solomon for even $n \le 2^m$) construct exact qubit stabilizer $\text{AME}(n, 2^m)$ states—verified up to 48 qubits ($\text{AME}(12, 16)$).
@@ -41,7 +76,8 @@ ame-dqc/
 │       └── qnetbench_adapter.py     # Portable qnetbench App blueprint (reference/SeQUeNCe/NetSquid)
 ├── experiments/
 │   ├── run_all.py                   # Reproduces all core tables in one command
-│   └── phase_diagram.py             # (F_link, T_coh, p_gen, q_data) phase diagram
+│   ├── phase_diagram.py             # (F_link, T_coh, p_gen, q_data) phase diagram
+│   └── real_circuits_hdh.py         # 21 real OpenQASM 2.0 circuits via HDH (6 families)
 └── tests/
     └── test_ame_dqc.py              # Full verification test suite
 ```
