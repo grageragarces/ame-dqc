@@ -46,6 +46,7 @@ from ame_dqc.verification import (
     CSSVerificationReport,
     adversarial_test_copies_needed,
     analyze_two_setting_verification,
+    iid_test_copies_needed,
 )
 from ame_dqc.simulator import HardwareConfig, PolicyMetrics, simulate_star_buffer_policies
 
@@ -85,6 +86,7 @@ __all__ = [
     "find_6qpu_partition_schedule",
     "is_ghz_component",
     "CSSVerificationReport",
+    "iid_test_copies_needed",
     "adversarial_test_copies_needed",
     "analyze_two_setting_verification",
     "HardwareConfig",

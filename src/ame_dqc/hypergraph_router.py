@@ -4,12 +4,14 @@ and Bell-pair partitions (matching multi-QPU cut hyperedges in HDH!) via single-
 partial CSS Pauli measurements.
 
 Proves that Hexacode AME(6, 4) achieves 41 / 41 (100%) universality across ALL possible
-full-network multipartite partitions of 6 QPUs:
+full-network multipartite partitions of 6 QPUs using local CSS Pauli measurements:
   - (6)       :  1 / 1  GHZ(6)
   - (4, 2)    : 15 / 15 GHZ(4) x Bell(2)
   - (3, 3)    : 10 / 10 GHZ(3) x GHZ(3)
   - (2, 2, 2) : 15 / 15 Bell(2) x Bell(2) x Bell(2)
-versus 26 / 41 (63.4%) for both GHZ(6, 4) and factorized AME(6, 2)^x2.
+versus <= 26 / 41 (63.4%) for GHZ(6, 4) (under any single-QPU LOCC), 40 / 41 under CSS
+for Ring C_6^{otimes 2} (41 / 41 under unrestricted 2Q Paulis), and 26 / 41 under CSS
+for factorized AME(6, 2)^{otimes 2}.
 """
 
 from __future__ import annotations
@@ -110,6 +112,66 @@ def find_6qpu_partition_schedule(
         return None
 
     return dfs(0, state, [])
+
+
+def optimize_6qpu_ring_matching_schedule(
+    state: StabilizerState,
+    matching: Partition,
+    f_link: float = 0.99,
+) -> Optional[Tuple[Pauli, ...]]:
+    """
+    Return the fidelity-optimal unrestricted 2Q Pauli schedule for a 6-QPU perfect matching
+    on Ring C_6^{otimes 2}: tries single-copy 2Q Paulis first (achieving the exact optimal
+    [(3,3,4),(4,4,4),(3,3,4)] = 0.9651 on the six (1,1,3)-distance matchings), and falls
+    back to full unrestricted 2Q Pauli search (exact optimal on (1,1,1), (1,2,2), (3,3,3)).
+    """
+    from ame_dqc.noise import analyze_extracted_matching, exact_fidelity_homogeneous
+
+    single_copy_2q: Tuple[Pauli, ...] = (
+        (0, 1), (0, 2), (1, 0), (2, 0), (1, 1), (2, 2),
+    )
+    all_2q: Tuple[Pauli, ...] = tuple(
+        (x, z) for x in range(4) for z in range(4) if (x, z) != (0, 0)
+    )
+
+    ordered_qpus = [q for pair in matching for q in pair]
+    best_f = -1.0
+    best_meas: Optional[Tuple[Pauli, ...]] = None
+
+    def lift(p: int, op: Pauli) -> Pauli:
+        return (op[0] << (2 * p), op[1] << (2 * p))
+
+    # First check all single-copy 2Q schedules (only 6^6 with pruning -> < 5 ms)
+    def dfs_single(idx: int, st: StabilizerState, chosen: List[Pauli]) -> None:
+        nonlocal best_f, best_meas
+        if idx == 6:
+            if all(is_ghz_component(st, pair, 2) for pair in matching):
+                an = analyze_extracted_matching(state, 6, 2, tuple(chosen), matching)
+                f = sum(exact_fidelity_homogeneous(a.weights, f_link) for a in an) / 3.0
+                if f > best_f + 1e-12:
+                    best_f = f
+                    best_meas = tuple(chosen)
+            return
+        if idx == 2 and (st.party_entropy(matching[0], 2) > 4 or st.party_entropy([matching[0][0]], 2) < 1):
+            return
+        if idx == 4 and (
+            st.party_entropy(matching[0], 2) > 2
+            or st.party_entropy(matching[1], 2) > 2
+            or st.party_entropy([matching[1][0]], 2) < 1
+        ):
+            return
+        qpu = ordered_qpus[idx]
+        for op in single_copy_2q:
+            lifted = lift(qpu, op)
+            nxt = st.measure_pauli(*lifted)
+            chosen.append(lifted)
+            dfs_single(idx + 1, nxt, chosen)
+            chosen.pop()
+
+    dfs_single(0, state, [])
+    if best_meas is not None:
+        return best_meas
+    return find_6qpu_partition_schedule(state, matching, pauli_choices=all_2q)
 
 
 def evaluate_6qpu_universality(state: StabilizerState) -> Dict[str, Tuple[int, int]]:

@@ -1,6 +1,6 @@
 """
 Stabilizer AME(n, 2^m) and baseline multipartite buffer constructors:
-  - Theorem 1: CSS MDS multi-qubit QPU AME(n, 2^m) via Reed-Solomon codes over F_{2^m}
+  - Proposition 1: CSS MDS multi-qubit QPU AME(n, 2^m) via Reed-Solomon codes over F_{2^m}
     and the [6, 3, 4]_4 Hexacode over F_4.
   - Qubit graph-state AMEs: AME(5, 2) [C_5], AME(6, 2) [Wheel W_6].
   - Baselines: GHZ(n, 2^m), Ring C_n^⊗m, factorized AME(6, 2)^⊗2.

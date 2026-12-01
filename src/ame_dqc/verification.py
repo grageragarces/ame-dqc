@@ -1,19 +1,22 @@
 """
-Constant-Setting (2-Setting) Untrusted-Hub Verification for CSS AME(n, 2^m) States.
+Constant-Setting (2-Setting) Hub Verification for CSS AME(n, 2^m) States.
 
 Because every MDS CSS AME(n, 2^m) state is a pure CSS stabilizer state (N/2 X-type
-generators and N/2 Z-type generators), an untrusted central switch/hub can be audited
-using ONLY TWO local measurement settings:
+generators and N/2 Z-type generators), an untrusted or uncalibrated central hub can be
+audited using ONLY TWO local measurement settings:
   - `all-X` (prob 1/2): simultaneously checks all N/2 X-stabilizer parities
   - `all-Z` (prob 1/2): simultaneously checks all N/2 Z-stabilizer parities
 
-Following the Pallister-Linden-Montanaro CSS verification bound:
+Following the Pallister-Linden-Montanaro CSS verification bound (Proposition 3):
   - Every orthogonal stabilizer error state (all 2^N - 1 bad states) is detected with
     probability >= 1/2 (spectral gap nu = 1/2, CONSTANT in n and m!).
-  - Certifying target fidelity F >= 1 - eps with confidence 1 - delta against an
-    arbitrary adversarial hub requires only
+  - Under i.i.d. state preparation, certifying target fidelity F >= 1 - eps with
+    confidence >= 1 - delta requires only
         K = ceil( ln(1/delta) / (-ln(1 - eps/2)) ) ~ (2 / eps) * ln(1 / delta)
-    single-round non-interactive test copies (constant in n and m!).
+    single-round non-interactive test copies (constant in n and m).
+  - Under coherent/adaptive adversarial hub attacks across copies, the Zhu-Hayashi
+    adversarial protocol provides the same O(1/eps * ln(1/delta)) scaling up to a
+    constant factor via randomized permutation over test copies.
 """
 
 from __future__ import annotations
@@ -69,12 +72,16 @@ def analyze_two_setting_verification(state: StabilizerState) -> CSSVerificationR
     )
 
 
-def adversarial_test_copies_needed(infidelity_eps: float = 0.05, fail_delta: float = 0.01) -> int:
+def iid_test_copies_needed(infidelity_eps: float = 0.05, fail_delta: float = 0.01) -> int:
     """
-    Number of random test copies K needed to certify fidelity >= 1 - eps with confidence
-    >= 1 - delta against an arbitrary (even coherent/adaptive) untrusted hub using the
-    2-setting CSS verification protocol (spectral gap nu = 1/2).
+    Number of i.i.d. test copies K needed to certify fidelity >= 1 - eps with confidence
+    >= 1 - delta under the 2-setting CSS verification protocol (spectral gap nu = 1/2,
+    Proposition 3). For coherent/adaptive adversarial hubs across copies, see Zhu-Hayashi.
     """
     if not (0.0 < infidelity_eps < 1.0) or not (0.0 < fail_delta < 1.0):
         raise ValueError("infidelity_eps and fail_delta must lie in (0, 1)")
     return math.ceil(math.log(1.0 / fail_delta) / (-math.log(1.0 - 0.5 * infidelity_eps)))
+
+
+# Backward-compatible alias
+adversarial_test_copies_needed = iid_test_copies_needed

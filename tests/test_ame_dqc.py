@@ -8,7 +8,6 @@ from ame_dqc import (
     ame62_wheel,
     analyze_extracted_matching,
     analyze_two_setting_verification,
-    adversarial_test_copies_needed,
     build_heralded_plan,
     double_state,
     evaluate_6qpu_universality,
@@ -17,6 +16,7 @@ from ame_dqc import (
     generate_matchings,
     ghz_state,
     hexacode_ame64,
+    iid_test_copies_needed,
     optimize_matching_witness,
     reed_solomon_ame,
     ring_baseline,
@@ -127,7 +127,7 @@ class TestHeraldingHypergraphAndVerification(unittest.TestCase):
         self.assertEqual(rep.n_measurement_settings, 2)
         self.assertEqual(rep.min_detection_prob, 0.5)
         self.assertEqual(rep.count_prob_half + rep.count_prob_one, (1 << 12) - 1)
-        self.assertEqual(adversarial_test_copies_needed(0.05, 0.01), 182)
+        self.assertEqual(iid_test_copies_needed(0.05, 0.01), 182)
 
 
 class TestNoiseAndBounds(unittest.TestCase):
@@ -175,13 +175,47 @@ class TestAdaptersAndSimulator(unittest.TestCase):
         self.assertEqual(len(instrs), 6)
 
     def test_simulator_runs(self):
-        cfg = HardwareConfig(p_gen=0.05, t_coh_comm=3000, t_coh_data=3000, f_link=0.99, q_data_per_qpu=6)
-        res = simulate_star_buffer_policies(cfg, n_rounds=200, seed=1)
-        self.assertEqual(res["ame_buffer"].avg_online_latency_slots, 1.0)
-        self.assertGreater(
-            res["ame_buffer"].avg_effective_round_fidelity,
-            res["reactive_star"].avg_effective_round_fidelity,
+        for proto in ("A", "B"):
+            cfg = HardwareConfig(
+                p_gen=0.05, t_coh_comm=3000, t_coh_data=3000, f_link=0.99,
+                q_data_per_qpu=6, prep_protocol=proto, scheduling_mode="causal",
+            )
+            res = simulate_star_buffer_policies(cfg, n_rounds=200, seed=1)
+            self.assertGreaterEqual(res["ame_buffer"].avg_online_latency_slots, 1.0)
+            self.assertLess(
+                res["ame_buffer"].avg_online_latency_slots,
+                res["reactive_star"].avg_online_latency_slots,
+            )
+            self.assertIn("ring_c6", res)
+            self.assertGreater(
+                res["ame_buffer"].avg_effective_round_fidelity,
+                res["reactive_star"].avg_effective_round_fidelity,
+            )
+        cfg_cl = HardwareConfig(
+            p_gen=0.05, t_coh_comm=3000, t_coh_data=3000, f_link=0.99,
+            q_data_per_qpu=6, prep_protocol="A", scheduling_mode="clairvoyant",
         )
+        res_cl = simulate_star_buffer_policies(cfg_cl, n_rounds=100, seed=1)
+        self.assertEqual(res_cl["ame_buffer"].avg_online_latency_slots, 1.0)
+
+    def test_ghz_distillation_and_hub_gate_noise(self):
+        from ame_dqc.noise import css_encoding_cnots, exact_bell_fidelity_with_hub_noise, exact_ghz_distilled_fidelity
+        from ame_dqc.noise import analyze_extracted_matching
+        f_dist, p_acc = exact_ghz_distilled_fidelity(6, 0.99)
+        self.assertAlmostEqual(f_dist, 0.9847, places=3)
+        self.assertAlmostEqual(p_acc, 0.9256, places=3)
+
+        b6 = hexacode_ame64()
+        cnots = css_encoding_cnots(b6.state)
+        self.assertEqual(len(cnots), 24)
+        pm = ((0, 1), (2, 3), (4, 5))
+        sched = optimize_matching_witness(b6, pm, include_global_rescaling=True)
+        assert sched is not None
+        an = analyze_extracted_matching(b6.state, 6, 2, sched.measured_paulis, pm)
+        f0 = exact_bell_fidelity_with_hub_noise(an[0].lifted_triple, cnots, 0.99, 0.0)
+        f1 = exact_bell_fidelity_with_hub_noise(an[0].lifted_triple, cnots, 0.99, 1e-3)
+        self.assertAlmostEqual(f0, 0.9545, places=4)
+        self.assertLess(f1, f0)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """
-Trace-Orthogonality Algebraic Router & Minimum-Weight Witness Optimizer (Theorem 3).
+Trace-Orthogonality Algebraic Router & Minimum-Weight Witness Optimizer (Theorem 2).
 
 Given an MDS CSS AME(n, 2^m) bundle and a target perfect matching M = {(u_1, v_1), ..., (u_t, v_t)},
 solves:
@@ -141,7 +141,7 @@ def solve_matching_trace_orthogonality(
 ) -> Optional[RoutingSchedule]:
     """
     Find a valid single-QPU partial-CSS extraction schedule for perfect matching `matching`
-    using Theorem 3 (Trace-Orthogonality Duality).
+    using Theorem 2 (Trace-Orthogonality Duality).
     """
     F = bundle.field
     G = bundle.generator
@@ -299,7 +299,7 @@ def solve_matching_alternating(
     seed: int = 0,
 ) -> Optional[RoutingSchedule]:
     """
-    Fast polynomial-time alternating bilinear solver for Theorem 3:
+    Fast polynomial-time alternating bilinear solver for Theorem 2:
         Tr_{F_{2^m}/F_2}( alpha_k * (M_{UV})_{k, j} * beta_j ) = delta_{k, j}.
 
     Alternates exact column-wise optimization over `beta` (for fixed `alpha`) and

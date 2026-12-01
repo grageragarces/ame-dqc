@@ -162,6 +162,107 @@ def exact_fidelity_heterogeneous(
     return 0.25 * tot
 
 
+def exact_fidelity_per_qubit_lambdas(
+    triple: Tuple[Pauli, Pauli, Pauli], qubit_lambdas: Sequence[float]
+) -> float:
+    """Exact Bell fidelity given independent per-qubit depolarizing parameters `qubit_lambdas`."""
+    tot = 1.0
+    for px, pz in triple:
+        supp = px | pz
+        prod = 1.0
+        q = 0
+        while supp:
+            if supp & 1:
+                prod *= qubit_lambdas[q]
+            supp >>= 1
+            q += 1
+        tot += prod
+    return 0.25 * tot
+
+
+def exact_ghz_distilled_fidelity(n: int, f_link: float) -> Tuple[float, float]:
+    """
+    Exact 1-round local bilateral-CNOT + X-basis distillation (BBPSSW/DEJMPS targeting the
+    dominant Z error) consuming 2 independent copies of n-party GHZ_n to distill 1 Bell pair.
+
+    Returns (f_distilled, p_accept).
+    """
+    lam = 1.0 - 4.0 * (1.0 - f_link) / 3.0
+    p_i = 0.25 * (1.0 + lam**2 + 2.0 * (lam**n))
+    p_z = 0.25 * (1.0 + lam**2 - 2.0 * (lam**n))
+    p_x = 0.25 * (1.0 - lam**2)
+    p_y = p_x
+    p_accept = (p_i + p_x) ** 2 + (p_z + p_y) ** 2
+    f_dist = (p_i**2 + p_x**2) / p_accept
+    return f_dist, p_accept
+
+
+def css_encoding_cnots(state: StabilizerState) -> List[Tuple[int, int]]:
+    """
+    Compute an explicit CNOT preparation circuit for a pure N-qubit CSS stabilizer state
+    (from |+>^{N/2} |0>^{N/2}) via GF(2) RREF of its X-stabilizer generator matrix.
+    """
+    N = state.N
+    rows = [gx for gx, gz in state.gens if gz == 0]
+    k = len(rows)
+    if k != N // 2:
+        raise ValueError(f"Expected pure CSS state with {N // 2} X-generators, got {k}")
+    rref = list(rows)
+    pcols: List[int] = []
+    r_idx = 0
+    for col in range(N):
+        piv = None
+        for i in range(r_idx, k):
+            if (rref[i] >> col) & 1:
+                piv = i
+                break
+        if piv is None:
+            continue
+        rref[r_idx], rref[piv] = rref[piv], rref[r_idx]
+        for i in range(k):
+            if i != r_idx and ((rref[i] >> col) & 1):
+                rref[i] ^= rref[r_idx]
+        pcols.append(col)
+        r_idx += 1
+    cnots: List[Tuple[int, int]] = []
+    for i, pc in enumerate(pcols):
+        for col in range(N):
+            if col != pc and ((rref[i] >> col) & 1):
+                cnots.append((pc, col))
+    return cnots
+
+
+def exact_bell_fidelity_with_hub_noise(
+    triple: Tuple[Pauli, Pauli, Pauli],
+    cnots: Sequence[Tuple[int, int]],
+    f_link: float,
+    eps_2q: float,
+) -> float:
+    """
+    Exact Bell fidelity under Werner link noise (`f_link` per qubit) plus 2-qubit
+    depolarizing hub encoding gate noise (`eps_2q` per CNOT in `cnots`), computed via
+    exact Pauli backpropagation through the CNOT circuit.
+    """
+    lam_l = 1.0 - 4.0 * (1.0 - f_link) / 3.0
+    lam_g = 1.0 - 16.0 * eps_2q / 15.0
+    tot = 1.0
+    for sx, sz in triple:
+        val = lam_l ** pauli_weight(sx, sz)
+        if eps_2q > 0.0:
+            px, pz = sx, sz
+            active_gates = 0
+            for ctrl, tgt in reversed(cnots):
+                if (((px | pz) >> ctrl) & 1) or (((px | pz) >> tgt) & 1):
+                    active_gates += 1
+                if (px >> ctrl) & 1:
+                    px ^= 1 << tgt
+                if (pz >> tgt) & 1:
+                    pz ^= 1 << ctrl
+            val *= lam_g ** active_gates
+        tot += val
+    return 0.25 * tot
+
+
 def analyze_extracted_matching(
     state: StabilizerState,
     n: int,
