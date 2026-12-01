@@ -1,7 +1,6 @@
 """
 Drop-in `qnetbench` Application blueprint (`AMEBufferRoutingApp`) matching the portable API
-of `grageragarces/Bench-network-applications` (`qnetbench.api`: Host, Role, Demand, Basis,
-Gate, AppOutcome).
+of `qnetbench` (`qnetbench.api`: Host, Role, Demand, Basis, Gate, AppOutcome).
 
 Topology: Star network with `hub` at `roles()[0]` and `n` QPU leaves `leaf0..leaf{n-1}`,
 mirroring `qnetbench.apps.conference_key.ConferenceKey`.

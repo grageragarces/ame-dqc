@@ -17,9 +17,11 @@ import math
 import os
 import sys
 import time
+from pathlib import Path
 
-# Allow running from HDH poetry env without editable install of ame-dqc
-sys.path.insert(0, "/Users/maria/Documents/ame-dqc/src")
+# Allow running without an editable install of ame-dqc
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from hdh.converters import from_qasm
 from hdh.passes.cut import compute_cut, metis_telegate
@@ -31,7 +33,10 @@ from ame_dqc.adapters.hdh_adapter import (
 )
 from ame_dqc.codes import hexacode_ame64, reed_solomon_ame
 
-CIRCUIT_DIR = "/Users/maria/Documents/Circuit-benchmarking-suite/Quantum_Circuits"
+CIRCUIT_DIR = os.environ.get(
+    "AME_DQC_CIRCUIT_DIR",
+    str(REPO_ROOT.parent / "Circuit-benchmarking-suite" / "Quantum_Circuits"),
+)
 
 
 def pick_representative_circuits() -> list[tuple[str, str]]:

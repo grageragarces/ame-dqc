@@ -1,5 +1,5 @@
 """
-Drop-in adapter for grageragarces/HDH (Hybrid Dependency Hypergraphs).
+Drop-in adapter for HDH (Hybrid Dependency Hypergraphs).
 
 Duck-typed against `hdh.hdh.HDH` (`nodes`, `hyperedges`, `time_map`, `hyperedge_types`)
 and partitioner outputs `(partitions: list[set[NodeID]], cut_cost: int)` from

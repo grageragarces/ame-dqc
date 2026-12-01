@@ -20,8 +20,9 @@ import itertools
 import random
 import sys
 import time
+from pathlib import Path
 
-sys.path.insert(0, "/Users/maria/Documents/ame-dqc/src")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from ame_dqc.codes import hexacode_ame64, reed_solomon_ame
 from ame_dqc.gf2 import GF2m, rref_systematic_block

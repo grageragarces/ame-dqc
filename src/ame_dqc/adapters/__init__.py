@@ -1,4 +1,4 @@
-"""Integration adapters for grageragarces/HDH and grageragarces/Bench-network-applications (qnetbench)."""
+"""Integration adapters for HDH and qnetbench."""
 
 from ame_dqc.adapters.hdh_adapter import (
     HDHBufferReport,
