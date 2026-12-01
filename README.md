@@ -12,6 +12,7 @@ Companion code, benchmarks, and manuscript source for **Absolutely Maximally Ent
 * **Multipartite hypergraph extraction and 2-setting verification (Propositions 2–3):** Hexacode $\mathrm{AME}(6, 4)$ extracts all $41/41$ full-network 1-ebit GHZ and Bell partitions on 6 QPUs (vs. $26/41$ for $\mathrm{GHZ}(6, 4)$), and every CSS $\mathrm{AME}(n, 2^m)$ buffer can be audited against an i.i.d. untrusted hub using two local settings (`all-X` and `all-Z`) in $K = 182$ test copies at $\varepsilon = 0.05, \delta = 0.01$ (independent of $n$ and $m$).
 * **Witness optimization, hub gate noise, and free non-peak heralding (Theorem 3):** Finite-field rescaling lowers Hexacode lifted weights to $(4, 4, 6)$ on $10/15$ matchings ($F(0.99) = 0.9545$, averaging $0.9490$ across all 15 matchings). On non-peak layers ($r < n/2$), local measurements on unused pairs act as free parity checks, beating $\mathrm{GHZ}(6, 4)$ at the $r = m = 2$ saturation boundary on all $92/92$ real circuits containing $r = 2$ layers ($0.9605$ mean at $97.0\%$ acceptance).
 * **Pareto frontier across topologies, real circuits, and causal network simulation:** Evaluated across tight cut-entanglement bounds (Star vs. Line/Ring), 126 OpenQASM 2.0 circuits partitioned with `HDH`, cross-backend `qnetbench` validation (`reference`, SeQUeNCe, NetSquid), and a 5-policy causal discrete-event star simulator accounting for exact 64-term joint fidelity, hub 2Q gate noise, finite compute windows, and active data-qubit decoherence.
+* **Single-chip IBM Heron hardware validation (`ibm_kingston`, job `dc7cocts2omc738jek30`):** A 16-CNOT common-subexpression Hexacode circuit compiles to 43 heavy-hex CZs (depth 19). Across 25 raw unmitigated circuits (8,192 shots each), 2-setting CSS verification certifies $F_{\mathrm{AME}} \ge 0.5372 \pm 0.0066$; dynamic extraction reaches `0.8513` (antipodal, `+10.5 pp` over independently placed $\mathrm{Ring}\ C_6^{\otimes 2}$ at `0.7461`), `0.8523` (adjacent), and `0.7586` (higher-weight class); non-peak heralding adds `+1.56 pp` at $r = 2$ and `+4.55 pp` at $r = 1$ (reaching `0.8935 ± 0.0026`); and simultaneous $(3,3)$ two-GHZ extraction yields `0.8163 ± 0.0022` and `0.8275 ± 0.0022`.
 
 ## Repository Structure
 
@@ -36,8 +37,12 @@ ame-dqc/
 │   ├── scaling_and_ring_n8.py          # Table 3: n=6..14 noisy scaling and Ring C_8^3 optimization
 │   ├── hdh_large_sweep.py              # Table 5 & trace replay: 126 OpenQASM circuits via HDH
 │   ├── qnetbench_calibrated_study.py   # Table 6 & Figs. 2-4: causal phase diagram and figures
+│   ├── ibm_hardware_demo.py            # Sec. 6.4: 25-circuit IBM Heron hardware & fake-backend suite
+│   ├── plot_ibm_hardware.py            # Fig. 5: publication plot from saved ibm_kingston raw counts
 │   ├── phase_diagram.py                # Standalone parameter-grid phase diagram script
 │   └── real_circuits_hdh.py            # Compact 21-circuit HDH benchmark
+├── results/
+│   └── ibm_demo_hw_ibm_kingston_dc7cocts2omc738jek30.json # Saved live ibm_kingston raw hardware counts
 ├── tests/
 │   └── test_ame_dqc.py          # Unit and regression test suite (14 tests)
 └── paper/
@@ -46,7 +51,7 @@ ame-dqc/
     ├── references.bib           # BibTeX references
     ├── iopjournal.cls           # Official IOP Publishing journal class
     ├── orcid.pdf                # ORCID icon asset for iopjournal.cls
-    └── figures/                 # Publication PDF figures (Figs. 2-4)
+    └── figures/                 # Publication PDF figures (Figs. 2-5)
 ```
 
 ## Installation and Tests
@@ -70,6 +75,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 | `PYTHONPATH=src python3 experiments/scaling_and_ring_n8.py` | Table 3 ($n = 6\text{--}14$ hub gate noise, $\mathrm{Ring}\ C_8^{\otimes 3}$, $\mathrm{AME}(8,8)$ heralding) | None |
 | `PYTHONPATH=src python3 experiments/hdh_large_sweep.py` | Table 5 & Table 6 trace replay (126 OpenQASM circuits, partitioner sensitivity) | `hdh`, OpenQASM benchmark suite (`AME_DQC_CIRCUIT_DIR`) |
 | `PYTHONPATH=src python3 experiments/qnetbench_calibrated_study.py` | Table 6 & Figs. 2–4 (`paper/figures/*.pdf`, causal phase diagram & sensitivity) | `matplotlib`, `numpy` |
+| `python3 experiments/ibm_hardware_demo.py --mode analyze --input results/ibm_demo_hw_ibm_kingston_dc7cocts2omc738jek30.json` | Sec. 6.4 hardware summary from saved `ibm_kingston` raw counts (use `--mode ideal`, `--mode fake`, or `--mode hardware` to re-run) | `qiskit`, `qiskit-aer`, `qiskit-ibm-runtime` |
+| `python3 experiments/plot_ibm_hardware.py` | Fig. 5 (`paper/figures/fig4_ibm_hardware.pdf`) from saved `ibm_kingston` counts | `matplotlib`, `numpy` |
 
 Generated CSV outputs are written to `results/`.
 

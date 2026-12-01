@@ -688,13 +688,23 @@ def transpile_suite_for_backend(
     3. Lock each family to its own optimal 12-qubit layout and pick the best of 8
        routing seeds per circuit by estimated hardware success probability.
     """
+    # Use target=backend.target (not backend=backend) to avoid qiskit 1.4 / ibm-runtime 0.44
+    # ibm_dynamic_circuits translation-plugin mismatch while preserving full target calibration.
+    target = backend.target
+
     # Anchor 1: AME(6,4) (exp1_verif_Z)
     ame_anchor = circuits[1]
     best_ame_score = -1.0
     best_ame_tqc = None
     best_ame_stats = (0.0, 999, 999)
     for seed in range(layout_trials):
-        tqc = transpile(ame_anchor, backend=backend, optimization_level=3, seed_transpiler=seed)
+        tqc = transpile(
+            ame_anchor,
+            target=target,
+            optimization_level=3,
+            translation_method="translator",
+            seed_transpiler=seed,
+        )
         sc, ncz, dcz = score_transpiled_circuit(tqc, backend)
         if sc > best_ame_score:
             best_ame_score = sc
@@ -709,7 +719,13 @@ def transpile_suite_for_backend(
     best_ring_tqc = None
     best_ring_stats = (0.0, 999, 999)
     for seed in range(layout_trials):
-        tqc = transpile(ring_anchor, backend=backend, optimization_level=3, seed_transpiler=seed)
+        tqc = transpile(
+            ring_anchor,
+            target=target,
+            optimization_level=3,
+            translation_method="translator",
+            seed_transpiler=seed,
+        )
         sc, ncz, dcz = score_transpiled_circuit(tqc, backend)
         if sc > best_ring_score:
             best_ring_score = sc
@@ -728,9 +744,10 @@ def transpile_suite_for_backend(
         for seed in range(8):
             tc = transpile(
                 c,
-                backend=backend,
+                target=target,
                 initial_layout=use_layout,
                 optimization_level=3,
+                translation_method="translator",
                 seed_transpiler=seed,
             )
             sc, ncz, dcz = score_transpiled_circuit(tc, backend)

@@ -10,6 +10,7 @@ build/
 .DS_Store
 *.log
 results/*.json
+!results/ibm_demo_hw_ibm_kingston_dc7cocts2omc738jek30.json
 results/*.csv
 paper/*.aux
 paper/*.bbl
