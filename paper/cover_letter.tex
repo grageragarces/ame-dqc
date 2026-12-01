@@ -1,0 +1,38 @@
+\documentclass[11pt,a4paper]{letter}
+\usepackage[margin=2.2cm,top=1.8cm,bottom=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+
+\signature{Mar\'ia Gragera Garc\'es}
+\AtBeginDocument{\setlength{\indentedwidth}{\textwidth}\setlength{\parskip}{0.45\baselineskip}}
+\date{\today}
+
+\begin{document}
+
+\begin{letter}{The Editors\\
+Quantum Science and Technology\\
+IOP Publishing}
+
+\opening{Dear Editors,}
+
+I am pleased to submit my manuscript, \textbf{``Absolutely Maximally Entangled States for Distributed Quantum Computing,''} for consideration for publication in \textit{Quantum Science and Technology}.
+
+Scaling quantum computation beyond monolithic limits requires modular distributed quantum computing (DQC), where multiple quantum processing units (QPUs) coordinate over slow, probabilistic entanglement links. Pre-distributing a shared multipartite state can reduce online communication stalls, yet GHZ states provide at most one ebit across any cut, while static Bell meshes require $O(n)$ communication qubits per QPU. Absolutely Maximally Entangled (AME) states are maximally entangled across every bipartition, but two barriers have kept them out of DQC: single-qubit AME states do not exist beyond six nodes, and existing protocols require joint operations across distant processors. This manuscript overcomes both barriers for standard qubit architectures and delineates when multi-qubit $\mathrm{AME}(n, 2^m)$ buffers outperform GHZ, 2-uniform ring, static Bell, and reactive baselines, and when simpler resources remain preferable.
+
+The work makes three main contributions.
+\begin{enumerate}[leftmargin=1.6em, itemsep=0.12\baselineskip, topsep=1pt, parsep=0pt]
+  \item \textbf{Multi-qubit AME routing and no-go separation.} Grouping $m = O(\log n)$ communication qubits per QPU via binary CSS lifts of MDS codes gives qubit stabilizer $\mathrm{AME}(n, 2^m)$ states for any even $n$. I prove a Singleton-bound ceiling ($r \le \lfloor (n + 1)/4 \rfloor$) for whole-node helper measurements, and show that partial-qubit local CSS measurements reduce simultaneous matching extraction to a finite-field trace-orthogonality condition, extracting up to $2m - 1$ Bell pairs in one classical round (verified to 56-qubit $\mathrm{AME}(14, 16)$, $r = 7$ vs.\ GHZ's $4$) and all $41/41$ multipartite GHZ/Bell partitions on $6$ QPUs.
+  \item \textbf{Noise boundaries, free error heralding, and systems evaluation.} I analyze exact Pauli-frame link noise and hub gate overhead across $n = 6$--$14$, derive a closed-form formula showing that unused pairs on non-peak layers ($r < n/2$) act as free error-detection checks alongside two-setting CSS verification, and map the Pareto frontier across topology cut bounds, $126$ partitioned OpenQASM circuits, and a causal discrete-event star-switch simulator with active data-qubit decoherence.
+  \item \textbf{Superconducting hardware demonstration.} As a single-chip proof of principle of the 12-qubit hub encoder, local decoding, and heralding under real noise, I run a 25-circuit suite for Hexacode $\mathrm{AME}(6, 4)$ on IBM's Heron r2 processor (\texttt{ibm\_kingston}, $8{,}192$ raw shots/circuit), certifying $F_{\mathrm{AME}} \ge 0.537 \pm 0.007$, extracting three simultaneous Bell pairs ($0.851$ antipodal mean, $+10.5\,\mathrm{pp}$ above an independently placed $\mathrm{Ring}\ C_6^{\otimes 2}$ baseline), demonstrating $+1.56\,\mathrm{pp}$ ($r = 2$) and $+4.55\,\mathrm{pp}$ ($r = 1$) heralding gains, and extracting two 3-qubit GHZ states at fidelities $0.816$ and $0.828$.
+\end{enumerate}
+
+I believe the manuscript will interest readers of \textit{Quantum Science and Technology} working on distributed quantum computing, quantum networking, multipartite entanglement, and hardware benchmarking. Throughout, the scope of each theoretical, simulated, and single-chip experimental claim is made explicit. Thank you for considering my submission.
+
+\closing{Yours sincerely,}
+
+\end{letter}
+\end{document}

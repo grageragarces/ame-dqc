@@ -1,6 +1,6 @@
-\documentclass{iopjournal}
-% Add [anonymous] option above for double-anonymous QST peer review:
-% \documentclass[anonymous]{iopjournal}
+\documentclass[anonymous]{iopjournal}
+% Remove [anonymous] above for arXiv / camera-ready version:
+% \documentclass{iopjournal}
 \pdfoutput=1
 
 \usepackage[utf8]{inputenc}
@@ -592,11 +592,18 @@ Two theoretical problems remain open. First, while the per-orientation unmixed p
   \section*{Data availability}
   All stabilizer verification routines, exact heralding and hub-noise calculators, the causal 5-policy discrete-event simulator, the 126-circuit \texttt{HDH} and $n=8$--$14$ scaling scripts, the portable \texttt{star\_switch\_routing} adapter for \texttt{qnetbench}~\cite{grageragarces2026qnetbench}, the IBM Quantum Heron (\texttt{ibm\_kingston}) execution and plotting scripts alongside the raw hardware measurement dataset (job \texttt{dc7cocts2omc738jek30}), and datasets reproducing every table and figure in this manuscript will be made openly available in a public repository upon publication (and can be supplied in anonymized form for review upon request).
 \else
-  \data{All stabilizer verification routines, exact heralding and hub-noise calculators, the causal 5-policy discrete-event simulator, the 126-circuit \texttt{HDH} and $n=8$--$14$ scaling scripts, the portable \texttt{star\_switch\_routing} adapter for \texttt{qnetbench}~\cite{grageragarces2026qnetbench}, the IBM Quantum Heron (\texttt{ibm\_kingston}) execution and plotting scripts alongside the raw hardware measurement dataset (job \texttt{dc7cocts2omc738jek30}), and CSV datasets reproducing every table and figure in this manuscript will be made openly available in the companion repository \texttt{ame-dqc} at \textcolor{red}{\textbf{[INSERT PUBLIC REPOSITORY URL AND DOI BEFORE SUBMISSION]}}.}
+  \data{All stabilizer verification routines, exact heralding and hub-noise calculators, the causal 5-policy discrete-event simulator, the 126-circuit \texttt{HDH} and $n=8$--$14$ scaling scripts, the portable \texttt{star\_switch\_routing} adapter for \texttt{qnetbench}~\cite{grageragarces2026qnetbench}, the IBM Quantum Heron (\texttt{ibm\_kingston}) execution and plotting scripts alongside the raw hardware measurement dataset (job \texttt{dc7cocts2omc738jek30}), and datasets reproducing every table and figure in this manuscript will be made openly available in the companion repository \texttt{ame-dqc} upon publication.}
 \fi
 \makeatother
 
-\ack{This is supported by the EPSRC UK Quantum Technologies Programme under grant EP/T001062/1 and VeriQloud. The author received support from the Google Antigravity Science Program and recognises the use of Google DeepMind's Antigravity AI assistant in this paper. The assistant was used for code prototyping, manuscript editing, and proofreading; the author verified all proofs, simulations, and claims and takes full responsibility for the content.}
+\makeatletter
+\if@anonymous
+  \section*{Acknowledgments}
+  Funding acknowledgments removed for anonymity. The author recognises the use of Google DeepMind's Antigravity AI assistant in this paper. The assistant was used for code prototyping, manuscript editing, and proofreading; the author verified all proofs, simulations, and claims and takes full responsibility for the content.
+\else
+  \ack{This is supported by the EPSRC UK Quantum Technologies Programme under grant EP/T001062/1 and VeriQloud. The author received support from the Google Antigravity Science Program and recognises the use of Google DeepMind's Antigravity AI assistant in this paper. The assistant was used for code prototyping, manuscript editing, and proofreading; the author verified all proofs, simulations, and claims and takes full responsibility for the content.}
+\fi
+\makeatother
 
 {\small
 \bibliographystyle{unsrtnat}
